@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruang Jeda ⚡ — Refleksi Libur Nataru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Latar Aura Pastel Dinamis -->
+  <div class="aura-bg" aria-hidden="true">
+    <div id="aura-1" class="aura-blob blob-1"></div>
+    <div id="aura-2" class="aura-blob blob-2"></div>
+    <div id="aura-3" class="aura-blob blob-3"></div>
+  </div>
+
+  <!-- Layer Konfeti Selebrasi -->
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Header Siswa -->
+  <header id="app-topbar" class="topbar">
+    <div class="brand-wrap">
+      <div class="mascot-badge" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34" fill="none">
+          <circle cx="24" cy="26" r="17" fill="#FFE082" stroke="#2D3142" stroke-width="2.6"/>
+          <path d="M9 21C14 17 34 17 39 21" stroke="#FF6B6B" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M9 21C14 17 34 17 39 21" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>
+          <circle cx="18" cy="27" r="2.2" fill="#2D3142"/>
+          <circle cx="30" cy="27" r="2.2" fill="#2D3142"/>
+          <path d="M20 32.5C21.5 34.5 26.5 34.5 28 32.5" stroke="#2D3142" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="13.5" cy="30" r="2.2" fill="#FF9E9E" opacity="0.7"/>
+          <circle cx="34.5" cy="30" r="2.2" fill="#FF9E9E" opacity="0.7"/>
+          <path d="M36 7L32 15H37L33 22" stroke="#FF8A00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Ruang Jeda ⚡</h1>
+        <p id="header-brand-sub" class="brand-sub">Pit Stop Mengenal Diri • Libur Nataru</p>
+      </div>
+    </div>
+    <button id="student-reminder-btn" type="button" class="btn-chip-top" data-action="open-reminder">
+      ⏰ Jadwal &amp; Alarm
+    </button>
+  </header>
+
+  <!-- ==================== TAMPILAN SISWA (4 LAYAR) ==================== -->
+  <main id="student-view" class="app-shell">
+    <!-- Banner Pratinjau (hanya tampil saat guru klik Lihat Tampilan Siswa) -->
+    <div id="preview-banner" class="preview-banner hidden">
+      <span>👁️ Sedang melihat tampilan siswa</span>
+      <button type="button" class="btn-mini-dark" data-action="exit-preview">Kembali ke Portal</button>
+    </div>
+
+    <!-- Stepper 4 Tahap Sporty -->
+    <nav id="progress-bar-wrap" class="stepper" aria-label="Tahap refleksi">
+      <div class="step-pill active" data-step="1"><span class="step-ico">👟</span><span>Pemanasan</span></div>
+      <div class="step-pill" data-step="2"><span class="step-ico">⚡</span><span>Stamina</span></div>
+      <div class="step-pill" data-step="3"><span class="step-ico">💬</span><span>Time-Out</span></div>
+      <div class="step-pill" data-step="4"><span class="step-ico">🏆</span><span>Finish!</span></div>
+    </nav>
+
+    <!-- LAYAR 1: PEMANASAN (PILIH PAK/BU -> NAMA -> SESI) -->
+    <section id="step-1" class="card-stage">
+      <div class="stage-hero">
+        <span class="pill-nudge">🏁 Pit Stop 2 Menit • Tanpa Nilai Rapor</span>
+        <h2>Hai! Istirahat sebentar, yuk cek kabar dirimu ✨</h2>
+        <p id="privacy-note-text" class="privacy-note">
+          🔒 Ruang aman: ceritamu hanya dibaca oleh guru yang kamu pilih dan tidak memengaruhi nilai, kecuali ada hal yang membahayakan keselamatanmu.
+        </p>
+        <div id="social-proof-pill" class="social-proof hidden"></div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label for="select-guru">1. Pilih Pak / Bu Guru</label>
+          <select id="select-guru" class="input-fun"></select>
+        </div>
+        <div class="field-group">
+          <label for="select-siswa">2. Pilih Namamu</label>
+          <select id="select-siswa" class="input-fun" disabled>
+            <option value="">— Pilih Pak / Bu Guru dulu —</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Koleksi Lencana Pribadi (Muncul setelah nama dipilih) -->
+      <div id="student-badge-shelf" class="badge-shelf hidden"></div>
+
+      <!-- Pilihan Sesi: Ruang Cerita Bebas -->
+      <div class="section-label-row">
+        <span class="section-kicker">3. Pilih Pit Stop Hari Ini</span>
+        <span id="wib-clock-pill" class="clock-pill">🕒 WIB</span>
+      </div>
+
+      <div id="session-bebas-slot" class="session-bebas-slot"></div>
+
+      <!-- Pilihan Sesi: 4 Sesi Terjadwal Nataru -->
+      <div class="section-sub-kicker">📅 4 Momen Terjadwal Libur Nataru (19 Des – 3 Jan)</div>
+      <div id="session-scheduled-grid" class="session-grid"></div>
+
+      <div class="stage-actions end">
+        <button id="btn-to-step-2" type="button" class="btn-primary-fun" data-action="go-step-2" disabled>
+          Mulai Cek Stamina →
+        </button>
+      </div>
+    </section>
+
+    <!-- LAYAR 2: CEK STAMINA, EMOSI & PEMICU -->
+    <section id="step-2" class="card-stage hidden">
+      <div class="stage-top-meta">
+        <span id="step2-session-pill" class="session-tag-pill"></span>
+      </div>
+      <h2>Seberapa penuh baterai energimu sekarang?</h2>
+
+      <!-- Baterai Ekspresif -->
+      <div class="battery-box">
+        <div class="battery-row">
+          <div id="battery-visual" class="battery-shell">
+            <div id="battery-fill" class="battery-fill" style="width: 65%"></div>
+            <div id="battery-face" class="battery-face">🙂</div>
+          </div>
+          <div class="battery-readout">
+            <strong id="energy-percent-label">65%</strong>
+            <span id="energy-status-text">Lumayan Fit! ⚡</span>
+          </div>
+        </div>
+        <input id="energy-slider" type="range" min="0" max="100" step="5" value="65" class="slider-fun" />
+        <div class="slider-scale">
+          <span>0% Lowbat</span>
+          <span>50% Cukup</span>
+          <span>100% Full!</span>
+        </div>
+      </div>
+
+      <!-- Stiker Emosi Kawaii-Sporty -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>Pilih 1–2 perasaan yang paling kerasa</h3>
+          <span id="emotion-hint" class="mini-hint">0/2 dipilih</span>
+        </div>
+        <div id="emotion-grid" class="emotion-grid"></div>
+      </div>
+
+      <!-- Tag Pemicu 1-Klik (Termasuk Urusan Hati / Gebetan) -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>Apa yang paling memengaruhi rasamu belakangan ini?</h3>
+          <span class="mini-hint">Boleh pilih lebih dari satu</span>
+        </div>
+        <div id="trigger-grid" class="trigger-grid"></div>
+      </div>
+
+      <div class="stage-actions between">
+        <button id="btn-back-1" type="button" class="btn-soft-fun" data-action="go-step-1">← Kembali</button>
+        <button id="btn-to-step-3" type="button" class="btn-primary-fun" data-action="go-step-3" disabled>
+          Lanjut Time-Out →
+        </button>
+      </div>
+    </section>
+
+    <!-- LAYAR 3: TIME-OUT (PERTANYAAN REFLEKSI + RUANG CERITA) -->
+    <section id="step-3" class="card-stage hidden">
+      <div class="stage-top-meta">
+        <span id="step3-session-pill" class="session-tag-pill"></span>
+        <span id="step3-prompt-badge" class="prompt-mode-badge"></span>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-top">
+          <span class="prompt-ico">💭</span>
+          <button id="btn-reroll-prompt" type="button" class="btn-reroll hidden" data-action="reroll-prompt">
+            🔄 Ganti Pertanyaan Acak
+          </button>
+        </div>
+        <h2 id="step3-prompt-text" class="prompt-question">Memuat pertanyaan...</h2>
+        <textarea id="prompt-answer-input" rows="3" class="textarea-fun" placeholder="Tulis singkat 1–2 kalimat saja sudah keren banget..."></textarea>
+      </div>
+
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>Mau cerita lebih lanjut? <span class="opt-tag">(Opsional)</span></h3>
+        </div>
+        <p class="helper-small">Bingung mulai dari mana? Klik salah satu pemantik di bawah atau kosongkan saja:</p>
+        <div id="starter-chips-wrap" class="starter-chips"></div>
+        <textarea id="story-input" rows="4" class="textarea-fun" placeholder="Kalau ada hal yang bikin lega saat ditulis, tumpahkan di sini. Boleh banget dikosongkan kok!"></textarea>
+      </div>
+
+      <div class="stage-actions between">
+        <button id="btn-back-2" type="button" class="btn-soft-fun" data-action="go-step-2">← Kembali</button>
+        <button id="btn-submit-reflection" type="button" class="btn-primary-fun btn-save-glow" data-action="submit-reflection">
+          Simpan Refleksi 🏆
+        </button>
+      </div>
+    </section>
+
+    <!-- LAYAR 4: FINISH! (CERMIN DIRI + OPSI TINDAK LANJUT / JAPRI WA) -->
+    <section id="step-4" class="card-stage hidden">
+      <div id="mirror-card-content" class="mirror-card"></div>
+
+      <div class="followup-panel">
+        <h3 id="followup-heading">Setelah catatan ini masuk, kamu maunya bagaimana?</h3>
+        <p class="helper-small">Kamu yang pegang kendali penuh atas responsnya ya.</p>
+        <div id="followup-options-wrap" class="followup-grid"></div>
+        <div id="wa-action-box" class="wa-action-box hidden"></div>
+      </div>
+
+      <div class="stage-actions center">
+        <button id="btn-finish-home" type="button" class="btn-primary-fun" data-action="finish-home">
+          Selesai &amp; Kembali ke Beranda 🏠
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PORTAL PAK / BU GURU ==================== -->
+  <section id="teacher-view" class="teacher-shell hidden">
+    <div class="teacher-header-card">
+      <div>
+        <span class="pill-nudge">🛡️ Ruang Analitik &amp; Pendampingan</span>
+        <h2 id="teacher-name-title">Dashboard Guru</h2>
+        <p id="teacher-class-sub" class="teacher-sub"></p>
+      </div>
+      <div class="teacher-head-actions">
+        <button id="btn-preview-student" type="button" class="btn-mini-soft" data-action="preview-student">👁️ Lihat Tampilan Siswa</button>
+        <button id="btn-anon-mode" type="button" class="btn-mini-soft" data-action="toggle-anon">🎭 Mode Presentasi: OFF</button>
+        <button id="btn-add-teacher-top" type="button" class="btn-mini-soft" data-action="open-register-modal">+ Tambah Pak/Bu Guru</button>
+        <button id="btn-logout-teacher" type="button" class="btn-mini-danger" data-action="logout-teacher">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Navigasi 4 Tab Portal Guru -->
+    <div id="teacher-tabs" class="teacher-tabs">
+      <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="overview">📊 Ringkasan &amp; Analisis</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="roster">👥 Daftar Murid &amp; Link</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="prompts">🎲 Bank Pertanyaan</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="database">📑 Google Sheets (4 Sheet)</button>
+    </div>
+
+    <div id="tab-panel-overview" class="tab-panel"></div>
+    <div id="tab-panel-roster" class="tab-panel hidden"></div>
+    <div id="tab-panel-prompts" class="tab-panel hidden"></div>
+    <div id="tab-panel-database" class="tab-panel hidden"></div>
+  </section>
+
+  <!-- Footer Bersih (Akses Portal Guru Tersembunyi Rapi) -->
+  <footer id="app-footer" class="app-footer">
+    <span>Ruang Jeda ⚡ • Libur Nataru 19 Des – 3 Jan</span>
+    <span class="dot-sep">•</span>
+    <button id="btn-open-teacher-login" type="button" class="footer-lock-btn" data-action="open-auth">
+      🔒 Portal Pak / Bu Guru
+    </button>
+  </footer>
+
+  <!-- ==================== MODAL-MODAL ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <!-- Modal Pengingat Jadwal & Alarm -->
+    <div id="modal-reminder" class="modal-card hidden" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>⏰ Jadwal &amp; Alarm Nataru</h3>
+        <button type="button" class="btn-close-x" data-action="close-modals">✕</button>
+      </div>
+      <p class="helper-small">Pasang alarm ke kalender HP biar nggak lupa Pit Stop 2 menit (disarankan pukul 17.30 WIB).</p>
+      <div id="reminder-list" class="reminder-list"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary-fun full" data-action="download-all-ics">📥 Unduh Semua Alarm (.ics)</button>
+      </div>
+    </div>
+
+    <!-- Modal Login / Daftar Pak / Bu Guru -->
+    <div id="modal-auth" class="modal-card hidden" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>🔒 Portal Pak / Bu Guru</h3>
+        <button type="button" class="btn-close-x" data-action="close-modals">✕</button>
+      </div>
+      <div class="auth-switch">
+        <button id="auth-tab-login" type="button" class="auth-tab active" data-action="auth-tab" data-mode="login">Masuk Akun</button>
+        <button id="auth-tab-register" type="button" class="auth-tab" data-action="auth-tab" data-mode="register">+ Daftar Guru Baru</button>
+      </div>
+
+      <!-- Form Login -->
+      <div id="auth-pane-login" class="auth-pane">
+        <div class="field-group">
+          <label for="login-guru-select">Pilih Nama Pak / Bu Guru</label>
+          <select id="login-guru-select" class="input-fun"></select>
+        </div>
+        <div class="field-group">
+          <label for="login-pin-input">PIN Akses</label>
+          <input id="login-pin-input" type="password" inputmode="numeric" maxlength="8" class="input-fun" placeholder="Masukkan PIN (Demo: 1234 / 5678)" />
+        </div>
+        <button id="btn-do-login" type="button" class="btn-primary-fun full" data-action="do-login">Masuk Portal →</button>
+      </div>
+
+      <!-- Form Daftar Guru Baru -->
+      <div id="auth-pane-register" class="auth-pane hidden">
+        <div class="field-group">
+          <label for="reg-nama">Nama Panggilan Guru (tampil ke siswa)</label>
+          <input id="reg-nama" type="text" class="input-fun" placeholder="Contoh: Bu Ratna / Pak Budi" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label for="reg-kelas">Kelas / Golongan</label>
+            <input id="reg-kelas" type="text" class="input-fun" placeholder="Contoh: Kelas 8C" />
+          </div>
+          <div class="field-group">
+            <label for="reg-pin">Buat PIN (4–6 angka)</label>
+            <input id="reg-pin" type="password" inputmode="numeric" maxlength="6" class="input-fun" placeholder="Contoh: 2468" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="reg-wa">Nomor WhatsApp (otomatis jadi wa.me)</label>
+          <input id="reg-wa" type="tel" class="input-fun" placeholder="Contoh: 081234567890" />
+        </div>
+        <div class="field-group">
+          <label for="reg-siswa-list">Daftar Nama Murid (1 nama per baris)</label>
+          <textarea id="reg-siswa-list" rows="4" class="textarea-fun" placeholder="Alya Putri&#10;Bima Pratama&#10;Citra Lestari"></textarea>
+        </div>
+        <button id="btn-do-register" type="button" class="btn-primary-fun full" data-action="do-register">Simpan &amp; Buka Portal ✨</button>
+      </div>
+    </div>
+
+    <!-- Modal Analisis Psikologis & Balasan Guru -->
+    <div id="modal-analysis" class="modal-card modal-wide hidden" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>🧠 Analisis Psikologis &amp; Balasan</h3>
+        <button type="button" class="btn-close-x" data-action="close-modals">✕</button>
+      </div>
+      <div id="analysis-modal-body" class="analysis-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast-box" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- Script Modular (Part 3 & Part 4) -->
+  <script src="app-data.js"></script>
+  <script src="app-ui.js"></script>
+</body>
+</html>
