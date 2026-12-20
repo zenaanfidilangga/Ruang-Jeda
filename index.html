@@ -41,14 +41,20 @@
         <p id="header-brand-sub" class="brand-sub">Pit Stop Mengenal Diri • Libur Nataru</p>
       </div>
     </div>
-    <button id="student-reminder-btn" type="button" class="btn-chip-top" data-action="open-reminder">
-      ⏰ Jadwal &amp; Alarm
-    </button>
+    <div class="topbar-actions">
+      <button id="btn-bell-student" type="button" class="btn-bell hidden" data-action="open-activity" aria-label="Riwayat aktivitas">
+        <span class="bell-ico">🔔</span>
+        <span id="badge-bell-student" class="bell-badge hidden">0</span>
+      </button>
+      <button id="student-reminder-btn" type="button" class="btn-chip-top" data-action="open-reminder">
+        ⏰ Jadwal &amp; Alarm
+      </button>
+    </div>
   </header>
 
   <!-- ==================== TAMPILAN SISWA (4 LAYAR) ==================== -->
   <main id="student-view" class="app-shell">
-    <!-- Banner Pratinjau (hanya tampil saat guru klik Lihat Tampilan Siswa) -->
+    <!-- Banner Pratinjau (tampil saat guru klik Lihat Tampilan Siswa) -->
     <div id="preview-banner" class="preview-banner hidden">
       <span>👁️ Sedang melihat tampilan siswa</span>
       <button type="button" class="btn-mini-dark" data-action="exit-preview">Kembali ke Portal</button>
@@ -62,13 +68,13 @@
       <div class="step-pill" data-step="4"><span class="step-ico">🏆</span><span>Finish!</span></div>
     </nav>
 
-    <!-- LAYAR 1: PEMANASAN (PILIH PAK/BU -> NAMA -> SESI) -->
+    <!-- LAYAR 1: PEMANASAN (PILIH PAK/BU -> NAMA -> PIN -> SESI) -->
     <section id="step-1" class="card-stage">
       <div class="stage-hero">
         <span class="pill-nudge">🏁 Pit Stop 2 Menit • Tanpa Nilai Rapor</span>
         <h2>Hai! Istirahat sebentar, yuk cek kabar dirimu ✨</h2>
         <p id="privacy-note-text" class="privacy-note">
-          🔒 Ruang aman: ceritamu hanya dibaca oleh guru yang kamu pilih dan tidak memengaruhi nilai, kecuali ada hal yang membahayakan keselamatanmu.
+          🔒 Ruang aman: ceritamu hanya dibaca oleh Pak / Bu Guru yang kamu pilih dan tidak memengaruhi nilai rapor, kecuali ada hal yang membahayakan keselamatanmu.
         </p>
         <div id="social-proof-pill" class="social-proof hidden"></div>
       </div>
@@ -86,7 +92,10 @@
         </div>
       </div>
 
-      <!-- Koleksi Lencana Pribadi (Muncul setelah nama dipilih) -->
+      <!-- Gerbang Keamanan PIN Siswa -->
+      <div id="student-pin-gate" class="pin-gate-card hidden"></div>
+
+      <!-- Koleksi Lencana Pribadi (Muncul setelah PIN terverifikasi) -->
       <div id="student-badge-shelf" class="badge-shelf hidden"></div>
 
       <!-- Pilihan Sesi: Ruang Cerita Bebas -->
@@ -224,6 +233,10 @@
         <p id="teacher-class-sub" class="teacher-sub"></p>
       </div>
       <div class="teacher-head-actions">
+        <button id="btn-bell-teacher" type="button" class="btn-bell" data-action="open-activity" aria-label="Notifikasi laporan baru">
+          <span class="bell-ico">🔔</span>
+          <span id="badge-bell-teacher" class="bell-badge hidden">0</span>
+        </button>
         <button id="btn-preview-student" type="button" class="btn-mini-soft" data-action="preview-student">👁️ Lihat Tampilan Siswa</button>
         <button id="btn-anon-mode" type="button" class="btn-mini-soft" data-action="toggle-anon">🎭 Mode Presentasi: OFF</button>
         <button id="btn-add-teacher-top" type="button" class="btn-mini-soft" data-action="open-register-modal">+ Tambah Pak/Bu Guru</button>
@@ -314,8 +327,8 @@
           <input id="reg-wa" type="tel" class="input-fun" placeholder="Contoh: 081234567890" />
         </div>
         <div class="field-group">
-          <label for="reg-siswa-list">Daftar Nama Murid (1 nama per baris)</label>
-          <textarea id="reg-siswa-list" rows="4" class="textarea-fun" placeholder="Alya Putri&#10;Bima Pratama&#10;Citra Lestari"></textarea>
+          <label for="reg-siswa-list">Daftar Nama Murid (1 nama per baris, opsional: Nama | 1234)</label>
+          <textarea id="reg-siswa-list" rows="4" class="textarea-fun" placeholder="Alya Putri&#10;Bima Pratama&#10;Citra Lestari | 4021"></textarea>
         </div>
         <button id="btn-do-register" type="button" class="btn-primary-fun full" data-action="do-register">Simpan &amp; Buka Portal ✨</button>
       </div>
@@ -329,12 +342,52 @@
       </div>
       <div id="analysis-modal-body" class="analysis-body"></div>
     </div>
+
+    <!-- Modal Ganti PIN Pribadi Siswa -->
+    <div id="modal-change-pin" class="modal-card hidden" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>🔐 Ganti PIN Pribadi</h3>
+        <button type="button" class="btn-close-x" data-action="close-modals">✕</button>
+      </div>
+      <p class="helper-small">
+        Buat PIN 4–6 angka yang hanya kamu tahu. Setelah diganti, PIN lama otomatis dihapus dan PIN barumu disimpan terenkripsi di server.
+      </p>
+      <div class="field-group">
+        <label for="cp-old-pin">PIN Saat Ini</label>
+        <input id="cp-old-pin" type="password" inputmode="numeric" maxlength="6" class="input-fun" placeholder="Masukkan PIN sekarang" />
+      </div>
+      <div class="field-group">
+        <label for="cp-new-pin">PIN Baru (4–6 angka)</label>
+        <input id="cp-new-pin" type="password" inputmode="numeric" maxlength="6" class="input-fun" placeholder="Contoh: 4829" />
+      </div>
+      <div class="field-group">
+        <label for="cp-confirm-pin">Ulangi PIN Baru</label>
+        <input id="cp-confirm-pin" type="password" inputmode="numeric" maxlength="6" class="input-fun" placeholder="Ketik ulang PIN baru" />
+      </div>
+      <button id="btn-save-new-pin" type="button" class="btn-primary-fun full" data-action="submit-change-pin">
+        Simpan PIN Pribadi 🔐
+      </button>
+    </div>
+
+    <!-- Modal Riwayat Aktivitas & Pengaturan Suara Real-Time -->
+    <div id="modal-activity" class="modal-card hidden" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>🔔 Riwayat Aktivitas</h3>
+        <button type="button" class="btn-close-x" data-action="close-modals">✕</button>
+      </div>
+      <div class="activity-toolbar">
+        <button id="btn-toggle-sound" type="button" class="btn-mini-soft" data-action="toggle-sound">🔊 Suara: ON</button>
+        <button type="button" class="btn-mini-soft" data-action="test-sound">🎵 Tes Bunyi</button>
+        <button type="button" class="btn-mini-soft" data-action="mark-all-read">✓ Tandai Dibaca</button>
+      </div>
+      <div id="activity-list" class="activity-list"></div>
+    </div>
   </div>
 
   <!-- Toast Notifikasi -->
   <div id="toast-box" class="toast-box" role="status" aria-live="polite"></div>
 
-  <!-- Script Modular (Part 3 & Part 4) -->
+  <!-- Script Modular -->
   <script src="app-data.js"></script>
   <script src="app-ui.js"></script>
 </body>
