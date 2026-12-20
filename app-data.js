@@ -6,7 +6,7 @@
   'use strict';
 
   // TEMPEL URL WEB APP APPS SCRIPT (/exec) ANDA DI SINI:
-  const DEFAULT_SHEET_URL = '';
+  const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxE8aIvAmmUwEK5siwHN51rIZXqGYTQPbVKWtoWb1hDEZs-l0MSOh-pm8gqEnk5X-BI/exec';
 
   const STORAGE_KEY = 'ruang_jeda_nataru_v2';
   const SHEET_URL_KEY = 'ruang_jeda_sheet_url_v2';
