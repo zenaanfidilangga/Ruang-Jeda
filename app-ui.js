@@ -1,6 +1,6 @@
 /* =====================================================================
-   RUANG JEDA ⚡ — KONTROLER UI, PORTAL GURU, LONCENG & AUDIO (FINAL)
-   File: app-ui.js
+   RUANG JEDA ⚡ — PART 4/5: KONTROLER UI, PORTAL GURU, LONCENG & AUDIO
+   File: app-ui.js (Final Lengkap)
    ===================================================================== */
 (function (global) {
   'use strict';
@@ -32,7 +32,29 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function copyToClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast(successMsg || 'Berhasil disalin 📋'))
+        .catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    showToast(successMsg || 'Berhasil disalin 📋');
   }
 
   function fireConfetti() {
@@ -116,8 +138,14 @@
     return Boolean(a.verified && a.guruId === S.ui.activeGuruId && a.studentId === S.ui.activeStudentId);
   }
 
+  function isTeacherPortalActive() {
+    return Boolean(S.ui.loggedInGuruId && !S.ui.isPreviewMode);
+  }
+
   function renderBellBadges(shouldRing) {
-    const unread = D.getUnreadNotificationCount();
+    const studentUnread = D.getUnreadNotificationCount('student');
+    const teacherUnread = D.getUnreadNotificationCount('teacher');
+
     const studentBell = $('btn-bell-student');
     const studentBadge = $('badge-bell-student');
     const teacherBell = $('btn-bell-teacher');
@@ -126,23 +154,26 @@
     if (studentBell) {
       studentBell.classList.toggle('hidden', !isCurrentStudentVerified());
     }
-    [studentBadge, teacherBadge].forEach(b => {
-      if (!b) return;
-      b.textContent = unread > 9 ? '9+' : String(unread);
-      b.classList.toggle('hidden', unread === 0);
-    });
+    if (studentBadge) {
+      studentBadge.textContent = studentUnread > 9 ? '9+' : String(studentUnread);
+      studentBadge.classList.toggle('hidden', studentUnread === 0);
+    }
+    if (teacherBadge) {
+      teacherBadge.textContent = teacherUnread > 9 ? '9+' : String(teacherUnread);
+      teacherBadge.classList.toggle('hidden', teacherUnread === 0);
+    }
 
     if (shouldRing) {
-      [studentBell, teacherBell].forEach(btn => {
-        if (!btn || btn.classList.contains('hidden')) return;
-        btn.classList.remove('bell-ring');
-        void btn.offsetWidth;
-        btn.classList.add('bell-ring');
-      });
+      const targetBell = isTeacherPortalActive() ? teacherBell : studentBell;
+      if (targetBell && !targetBell.classList.contains('hidden')) {
+        targetBell.classList.remove('bell-ring');
+        void targetBell.offsetWidth;
+        targetBell.classList.add('bell-ring');
+      }
     }
   }
 
-  /* ---------- Modal Kontroler ---------- */
+  /* ---------- Kontroler Modal ---------- */
   const MODAL_IDS = ['modal-reminder', 'modal-auth', 'modal-analysis', 'modal-change-pin', 'modal-activity'];
 
   function openModal(modalId) {
@@ -162,17 +193,18 @@
   }
 
   function openActivityModal() {
-    const n = S.ui.notifications;
+    const role = D.getActiveNotificationRole();
+    const bucket = D.getNotificationBucket(role);
     const soundBtn = $('btn-toggle-sound');
     if (soundBtn) {
-      soundBtn.textContent = n.soundEnabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+      soundBtn.textContent = S.ui.notifications.soundEnabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
     }
 
     const listEl = $('activity-list');
-    if (!n.items.length) {
+    if (!bucket.items.length) {
       listEl.innerHTML = `<p class="helper-small" style="text-align:center;padding:16px 0;">Belum ada riwayat aktivitas terbaru.</p>`;
     } else {
-      listEl.innerHTML = n.items.map(it => `
+      listEl.innerHTML = bucket.items.map(it => `
         <button type="button" class="activity-item${it.read ? '' : ' unread'}${it.urgent ? ' urgent' : ''}" data-action="open-activity-item" data-id="${esc(it.id)}">
           <div class="activity-head">
             <span>${esc(it.title)}</span>
@@ -187,7 +219,7 @@
 
   /* ---------- Render Utama (Routing Siswa vs Portal Guru) ---------- */
   function renderApp() {
-    const showTeacher = Boolean(S.ui.loggedInGuruId && !S.ui.isPreviewMode);
+    const showTeacher = isTeacherPortalActive();
     $('student-view').classList.toggle('hidden', showTeacher);
     $('app-topbar').classList.toggle('hidden', showTeacher);
     $('app-footer').classList.toggle('hidden', showTeacher);
@@ -227,13 +259,11 @@
     const siswaSel = $('select-siswa');
     const activeGuru = D.getTeacherById(S.ui.activeGuruId);
 
-    // Dropdown Guru
     const guruOpts = [`<option value="">— Pilih Pak / Bu Guru —</option>`]
       .concat(S.teachers.map(t => `<option value="${esc(t.id)}"${t.id === S.ui.activeGuruId ? ' selected' : ''}>${esc(t.nama)} (${esc(t.kelas)})</option>`));
     guruSel.innerHTML = guruOpts.join('');
     guruSel.disabled = Boolean(S.ui.lockedGuruFromUrl && activeGuru);
 
-    // Header & Privacy Note
     if (activeGuru) {
       $('header-brand-sub').textContent = `Ruang ${activeGuru.nama} • ${activeGuru.kelas}`;
       $('privacy-note-text').textContent = `🔒 Ruang aman: ceritamu hanya dibaca oleh ${activeGuru.nama} dan tidak memengaruhi nilai rapor, kecuali ada hal yang membahayakan keselamatanmu.`;
@@ -250,7 +280,6 @@
       $('social-proof-pill').classList.add('hidden');
     }
 
-    // Dropdown Siswa
     const students = activeGuru ? D.getStudentsByGuru(activeGuru.id) : [];
     if (!activeGuru) {
       siswaSel.disabled = true;
@@ -262,7 +291,6 @@
       siswaSel.innerHTML = stOpts.join('');
     }
 
-    // Gerbang PIN Siswa
     const gateEl = $('student-pin-gate');
     const verified = isCurrentStudentVerified();
     const activeStudent = D.getStudentById(S.ui.activeStudentId);
@@ -304,7 +332,6 @@
       `;
     }
 
-    // Rak Lencana Pribadi
     const badgeEl = $('student-badge-shelf');
     const myReports = verified ? D.getStudentReports(S.ui.activeGuruId, S.ui.activeStudentId) : [];
     if (verified) {
@@ -324,7 +351,6 @@
       badgeEl.classList.add('hidden');
     }
 
-    // Jam WIB & Kartu Sesi
     $('wib-clock-pill').textContent = D.getWibClockText();
     renderSessionCards(verified, activeGuru);
     updateStep1NextButton();
@@ -335,15 +361,16 @@
     const emos = (rep.emotions || []).join(', ') || '-';
     const snippet = rep.promptAnswer || rep.story || '';
     let replyPart = '';
-    if (rep.followup === 'reply') {
-      if (rep.teacherReply) {
-        replyPart = `<div class="mini-reply-box"><strong>💌 Balasan ${esc(guruName)}:</strong>${esc(rep.teacherReply)}</div>`;
-      } else {
-        replyPart = `<span class="mini-wait-pill">⏳ Menunggu balasan singkat ${esc(guruName)}</span>`;
-      }
+
+    // Tampilkan balasan guru kapan pun guru sudah membalas (apa pun opsi awal siswa)
+    if (rep.teacherReply) {
+      replyPart = `<div class="mini-reply-box"><strong>💌 Balasan ${esc(guruName)}:</strong>${esc(rep.teacherReply)}</div>`;
+    } else if (rep.followup === 'reply') {
+      replyPart = `<span class="mini-wait-pill">⏳ Menunggu balasan singkat ${esc(guruName)}</span>`;
     } else if (rep.followup === 'japri') {
       replyPart = `<span class="mini-wait-pill">💬 Jalur Japri WhatsApp dipilih</span>`;
     }
+
     return `
       <div class="mini-recap">
         <div class="mini-recap-meta">
@@ -438,7 +465,7 @@
     $('btn-to-step-2').disabled = !ok;
   }
 
-  /* ---------- Layar 2: Stamina, Emosi & Pemicu ---------- */
+  /* ---------- Layar 2: Stamina, Stiker Emosi SVG & Pemicu ---------- */
   function renderStep2() {
     const sess = D.getSessionById(S.ui.draft.sessionId);
     $('step2-session-pill').textContent = `${sess.ico} ${sess.title}`;
@@ -450,7 +477,7 @@
       const sel = S.ui.draft.emotions.includes(em.label);
       return `
         <button type="button" class="emotion-btn${sel ? ' selected' : ''}" data-action="toggle-emotion" data-val="${esc(em.label)}">
-          <span style="font-size:1.75rem;">${em.ico}</span>
+          <span class="emotion-svg-wrap" aria-hidden="true">${em.svg || em.ico}</span>
           <span>${esc(em.label)}</span>
         </button>
       `;
@@ -609,7 +636,12 @@
       ? allReports
       : allReports.filter(r => r.sessionId === overviewSessionFilter);
 
-    const uniqueStudents = new Set(allReports.map(r => r.studentId)).size;
+    const reportedSet = new Set(filtered.map(r => r.studentId));
+    const unreportedStudents = myStudents.filter(st => !reportedSet.has(st.id));
+    const activeFilterTitle = overviewSessionFilter === 'all'
+      ? ''
+      : D.getSessionById(overviewSessionFilter).title;
+
     const avgEnergy = filtered.length
       ? Math.round(filtered.reduce((s, r) => s + Number(r.energy || 0), 0) / filtered.length)
       : 0;
@@ -620,11 +652,9 @@
     }));
     const redCount = analyzed.filter(x => x.analysis.risk === 'red').length;
 
-    // Urutkan triage: Merah -> Kuning -> Hijau, lalu terbaru
     const rank = { red: 0, yellow: 1, green: 2 };
     analyzed.sort((a, b) => (rank[a.analysis.risk] - rank[b.analysis.risk]) || (new Date(b.report.timestamp) - new Date(a.report.timestamp)));
 
-    // Hitung sebaran pemicu
     const trigCounts = {};
     filtered.forEach(r => (r.triggers || []).forEach(t => { trigCounts[t] = (trigCounts[t] || 0) + 1; }));
     const topTriggers = Object.entries(trigCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -633,7 +663,7 @@
     $('tab-panel-overview').innerHTML = `
       <div class="kpi-grid">
         <div class="kpi-card"><span>Total Murid</span><strong>${myStudents.length}</strong></div>
-        <div class="kpi-card"><span>Sudah Mampir</span><strong>${uniqueStudents}/${myStudents.length}</strong></div>
+        <div class="kpi-card"><span>Sudah Mampir</span><strong>${reportedSet.size}/${myStudents.length}</strong></div>
         <div class="kpi-card"><span>Prioritas / Japri</span><strong style="color:${redCount ? '#dc2626' : '#16a37f'};">${redCount}</strong></div>
         <div class="kpi-card"><span>Rata-rata Energi</span><strong>${avgEnergy}%</strong></div>
       </div>
@@ -663,6 +693,7 @@
                 </div>
                 <div style="font-size:0.84rem;margin-bottom:4px;">
                   ⚡ <strong>${r.energy}%</strong> • ${(r.emotions || []).map(esc).join(', ')}
+                  <span style="font-size:0.76rem;color:var(--ink-soft);margin-left:6px;">(${esc(an.trendLabel)})</span>
                 </div>
                 <div class="helper-small" style="margin:0;">
                   ${S.ui.anonMode
@@ -672,7 +703,7 @@
               </div>
               <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
                 <button type="button" class="btn-mini-soft" data-action="open-analysis" data-id="${esc(r.id)}">
-                  ${needReply ? '💌 Analisis & Balas' : '🧠 Detail Analisis'}
+                  ${needReply ? '💌 Analisis & Balas' : '🧠 Analisis & WA'}
                 </button>
                 ${r.teacherReply ? `<span style="font-size:0.73rem;color:#0e7259;font-weight:800;">✓ Sudah dibalas</span>` : ''}
               </div>
@@ -680,6 +711,24 @@
           `;
         }).join('')}
       </div>
+
+      ${unreportedStudents.length ? `
+        <div class="panel-card">
+          <h3 style="margin-bottom:6px;">👀 Belum Mampir ${activeFilterTitle ? `di ${esc(activeFilterTitle)}` : 'Sama Sekali'} (${unreportedStudents.length})</h3>
+          <p class="helper-small">Klik tombol <strong>Sapa WA</strong> untuk mengirim pengingat santai (bukan tagihan tugas).</p>
+          <div class="unreported-chips">
+            ${unreportedStudents.map(st => {
+              const label = maskStudentName(st.nama, st.id, guru.id);
+              return `
+                <span class="unreported-chip">
+                  <span>${esc(label)}</span>
+                  ${!S.ui.anonMode ? `<button type="button" data-action="nudge-wa-unreported" data-id="${esc(st.id)}">💬 Sapa WA</button>` : ''}
+                </span>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
 
       ${topTriggers.length ? `
         <div class="panel-card">
@@ -707,6 +756,23 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <input id="class-link-input" type="text" readonly class="input-fun" style="flex:1;min-width:200px;" value="${esc(link)}" />
           <button type="button" class="btn-primary-fun" data-action="copy-class-link">📋 Salin Link</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="margin-bottom:8px;">⚙️ Profil Kelas &amp; Nomor WhatsApp Guru</h3>
+        <div class="form-grid-2">
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="edit-guru-kelas">Nama Kelas / Golongan</label>
+            <input id="edit-guru-kelas" type="text" class="input-fun" value="${esc(guru.kelas)}" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="edit-guru-wa">Nomor WhatsApp (Tujuan Japri Siswa)</label>
+            <input id="edit-guru-wa" type="tel" class="input-fun" value="${esc(guru.wa || '')}" placeholder="081234567890" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-mini-soft" data-action="save-guru-profile">💾 Simpan Profil Guru</button>
         </div>
       </div>
 
@@ -745,6 +811,7 @@
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       ${!isPrivate && st.pinAwalTampil ? `<a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="btn-mini-soft" style="text-decoration:none;">📩 Kirim WA</a>` : ''}
                       <button type="button" class="btn-mini-soft" data-action="reset-student-pin" data-id="${esc(st.id)}">🔄 Reset PIN</button>
+                      <button type="button" class="btn-mini-danger" data-action="delete-student" data-id="${esc(st.id)}">🗑️</button>
                     </div>
                   </td>
                 </tr>
@@ -789,7 +856,7 @@
     `;
   }
 
-  function renderTabDatabase(guru) {
+  function renderTabDatabase() {
     const curUrl = D.getSheetUrl();
     $('tab-panel-database').innerHTML = `
       <div class="panel-card">
@@ -817,7 +884,7 @@
     `;
   }
 
-  /* ---------- Modal Analisis Psikologis & Balas Guru ---------- */
+  /* ---------- Modal Analisis Psikologis, Tren Energi & Kirim WA ---------- */
   function openAnalysisModal(reportId) {
     const guru = D.getTeacherById(S.ui.loggedInGuruId);
     const allReports = D.getReportsByGuru(S.ui.loggedInGuruId);
@@ -825,7 +892,9 @@
     if (!rep) return;
 
     currentAnalysisReportId = reportId;
-    const stHist = allReports.filter(x => x.studentId === rep.studentId);
+    const stHist = allReports
+      .filter(x => x.studentId === rep.studentId)
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
     const an = D.analyzeReport(rep, stHist, guru);
     const sess = D.getSessionById(rep.sessionId);
     const displayName = maskStudentName(rep.studentName, rep.studentId, guru.id);
@@ -845,8 +914,19 @@
         <span class="risk-badge ${an.risk}">${esc(an.riskLabel)}</span>
       </div>
 
+      ${an.hasRedKeyword ? `
+        <div class="crisis-banner">
+          🚨 <strong>Perhatian Keselamatan:</strong> Terdeteksi kata kunci tekanan berat/krisis. Pertimbangkan menghubungi siswa dengan hangat hari ini &amp; koordinasikan dengan BK/orang tua secara bijak.
+        </div>
+      ` : ''}
+
       <div class="panel-card" style="background:#f8f9ff;margin-bottom:12px;">
-        <div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">⚡ Energi ${rep.energy}% • ${(rep.emotions || []).map(esc).join(', ')}</div>
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">
+          ⚡ Energi ${rep.energy}% • ${(rep.emotions || []).map(esc).join(', ')}
+        </div>
+        <div style="font-size:0.82rem;color:var(--primary-dark);font-weight:800;margin-bottom:6px;">
+          📊 Tren: ${esc(an.trendLabel)}
+        </div>
         <div style="font-size:0.82rem;color:var(--ink-soft);margin-bottom:6px;"><strong>Pemicu:</strong> ${(rep.triggers || []).map(esc).join(', ') || '-'}</div>
         <div style="font-size:0.82rem;color:var(--ink-soft);"><strong>Preferensi Siswa:</strong> ${esc(followupLabel)}</div>
       </div>
@@ -867,6 +947,25 @@
         </ul>
       </div>
 
+      ${stHist.length > 1 ? `
+        <div class="panel-card" style="margin-bottom:12px;">
+          <strong style="font-size:0.86rem;display:block;margin-bottom:8px;">📈 Riwayat Energi ${esc(displayName)} (${stHist.length} catatan)</strong>
+          <div class="history-strip">
+            ${stHist.slice(0, 5).map(h => {
+              const hs = D.getSessionById(h.sessionId);
+              const isCur = h.id === rep.id;
+              return `
+                <div class="history-row" style="${isCur ? 'border-color:var(--primary);background:var(--violet-bg);' : ''}">
+                  <span><strong>${hs.ico} ${esc(hs.shortTitle)}</strong> ${isCur ? '(Sedang dilihat)' : ''}</span>
+                  <span>⚡ <strong>${h.energy}%</strong> • ${(h.emotions || []).slice(0, 1).map(esc).join('')}</span>
+                  <span style="color:var(--ink-soft);">${esc(D.formatShortDateTime(h.timestamp))}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
       <div class="field-group">
         <label>💌 Balasan Singkat untuk ${esc(displayName)} (klik draf cepat atau tulis sendiri):</label>
         ${an.draftReplies.map(dr => `
@@ -874,7 +973,14 @@
         `).join('')}
         <textarea id="teacher-reply-textarea" rows="3" class="textarea-fun" placeholder="Tulis balasan hangat & tidak menghakimi...">${esc(rep.teacherReply || '')}</textarea>
       </div>
-      <button type="button" class="btn-primary-fun full" data-action="save-teacher-reply">Simpan Balasan 💌</button>
+
+      <div class="analysis-action-grid">
+        <button type="button" class="btn-primary-fun full" data-action="save-teacher-reply">💾 Simpan Balasan di Aplikasi</button>
+        <button type="button" class="btn-wa-direct" data-action="send-analysis-wa">💬 Kirim via WhatsApp</button>
+      </div>
+      <div class="wa-copy-row">
+        <button type="button" class="btn-mini-soft" data-action="copy-analysis-wa">📋 Salin Teks Pesan WA</button>
+      </div>
     `;
 
     openModal('modal-analysis');
@@ -1066,6 +1172,15 @@
       updateBatteryVisual(S.ui.draft.energy);
     });
 
+    // Simpan ketikan Layar 3 secara real-time agar tidak hilang saat Reroll atau Kembali
+    $('prompt-answer-input').addEventListener('input', e => {
+      S.ui.draft.promptAnswer = e.target.value;
+    });
+
+    $('story-input').addEventListener('input', e => {
+      S.ui.draft.story = e.target.value;
+    });
+
     document.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target && e.target.id === 'student-pin-input') {
         handleVerifyStudentPin();
@@ -1246,14 +1361,29 @@
           break;
 
         case 'logout-teacher':
-          S.ui.loggedInGuruId = '';
-          S.ui.teacherToken = '';
-          S.ui.isPreviewMode = false;
-          S.ui.reports = [];
-          S.ui.notifications.items = [];
+          D.logoutTeacher();
           renderApp();
           showToast('Berhasil keluar dari Portal Guru.');
           break;
+
+        case 'refresh-teacher': {
+          const btn = $('btn-refresh-teacher');
+          if (btn) btn.disabled = true;
+          const res = await D.refreshTeacherData();
+          if (btn) btn.disabled = false;
+          if (!res.ok) {
+            if (res.expired) {
+              D.logoutTeacher();
+              renderApp();
+              openAuthModal('login');
+              return showToast('Sesi login guru sudah habis, silakan masuk ulang.');
+            }
+            return showToast(res.message || 'Gagal menyegarkan data.');
+          }
+          renderTeacherPortal();
+          showToast('Data terbaru berhasil dimuat 🔄');
+          break;
+        }
 
         case 'preview-student':
           S.ui.isPreviewMode = true;
@@ -1283,6 +1413,16 @@
           renderTeacherPortal();
           break;
 
+        case 'nudge-wa-unreported': {
+          const guru = D.getTeacherById(S.ui.loggedInGuruId);
+          const st = D.getStudentById(id);
+          if (!st || !guru) break;
+          const sessTitle = overviewSessionFilter === 'all' ? '' : D.getSessionById(overviewSessionFilter).title;
+          const msg = D.buildUnreportedWaMessage(st.nama, guru, sessTitle);
+          global.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+          break;
+        }
+
         case 'open-analysis':
           openAnalysisModal(id);
           break;
@@ -1302,12 +1442,40 @@
           break;
         }
 
+        case 'send-analysis-wa': {
+          const guru = D.getTeacherById(S.ui.loggedInGuruId);
+          const rep = D.getReportsByGuru(S.ui.loggedInGuruId).find(r => r.id === currentAnalysisReportId);
+          if (!rep) break;
+          const customText = $('teacher-reply-textarea') ? $('teacher-reply-textarea').value.trim() : '';
+          const msg = D.buildAnalysisWaMessage(rep, guru, customText);
+          global.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+          showToast('Membuka WhatsApp dengan draf pesan hangat 💬');
+          break;
+        }
+
+        case 'copy-analysis-wa': {
+          const guru = D.getTeacherById(S.ui.loggedInGuruId);
+          const rep = D.getReportsByGuru(S.ui.loggedInGuruId).find(r => r.id === currentAnalysisReportId);
+          if (!rep) break;
+          const customText = $('teacher-reply-textarea') ? $('teacher-reply-textarea').value.trim() : '';
+          const msg = D.buildAnalysisWaMessage(rep, guru, customText);
+          copyToClipboard(msg, 'Teks pesan WA berhasil disalin 📋');
+          break;
+        }
+
         case 'copy-class-link': {
           const linkEl = $('class-link-input');
-          if (linkEl) {
-            navigator.clipboard?.writeText(linkEl.value).catch(() => {});
-            showToast('Link kelas berhasil disalin 📋');
-          }
+          if (linkEl) copyToClipboard(linkEl.value, 'Link kelas berhasil disalin 📋');
+          break;
+        }
+
+        case 'save-guru-profile': {
+          const kelas = $('edit-guru-kelas').value.trim();
+          const wa = $('edit-guru-wa').value.trim();
+          const res = await D.updateTeacherProfile(S.ui.loggedInGuruId, { kelas, wa });
+          if (!res.ok) return showToast(res.message || 'Gagal memperbarui profil.');
+          renderTeacherPortal();
+          showToast('Profil kelas & No. WA berhasil diperbarui 💾');
           break;
         }
 
@@ -1325,6 +1493,17 @@
           if (!res.ok) return showToast(res.message || 'Gagal mereset PIN.');
           renderTeacherPortal();
           showToast(`PIN direset ke PIN awal baru: ${res.newPin} 🔄`);
+          break;
+        }
+
+        case 'delete-student': {
+          const st = D.getStudentById(id);
+          if (!st) break;
+          if (!global.confirm(`Hapus "${st.nama}" dari daftar murid? (Catatan refleksi lama di Sheet tetap tersimpan)`)) break;
+          const res = await D.deleteStudentByTeacher(S.ui.loggedInGuruId, id);
+          if (!res.ok) return showToast(res.message || 'Gagal menghapus murid.');
+          renderTeacherPortal();
+          showToast(`Murid "${st.nama}" dihapus dari daftar.`);
           break;
         }
 
@@ -1363,12 +1542,27 @@
         }
 
         case 'save-db-url': {
+          const prevUrl = D.getSheetUrl();
           const url = $('db-url-input').value.trim();
           D.setSheetUrl(url);
           const check = await D.loadPublicDirectory();
-          if (!check.ok) return showToast(check.message || 'Gagal terhubung ke Apps Script.');
+          if (!check.ok) {
+            D.setSheetUrl(prevUrl);
+            await D.loadPublicDirectory();
+            return showToast(check.message || 'Gagal terhubung ke Apps Script. URL lama dipertahankan.');
+          }
+          // Jika sumber server berubah, minta guru login ulang agar mendapat token server yang sah
+          if (url !== prevUrl) {
+            D.logoutTeacher();
+            D.logoutStudentPin();
+            renderApp();
+            openAuthModal('login');
+            return showToast(check.online
+              ? 'Terhubung ke Google Sheets 🟢 Silakan login ulang dengan PIN guru Anda.'
+              : 'Berpindah ke Mode Demo Lokal 🟡 Silakan login ulang.');
+          }
           renderTeacherPortal();
-          showToast(check.online ? 'Terhubung ke Google Sheets 🟢' : 'Berjalan di Mode Demo Lokal 🟡');
+          showToast(check.online ? 'Koneksi Google Sheets aktif 🟢' : 'Berjalan di Mode Demo Lokal 🟡');
           break;
         }
 
@@ -1394,7 +1588,7 @@
 
         case 'test-sound':
           unlockAudio();
-          playNotificationSound(Boolean(S.ui.loggedInGuruId && !S.ui.isPreviewMode));
+          playNotificationSound(isTeacherPortalActive());
           showToast('Tes bunyi notifikasi diputar 🎵');
           break;
 
@@ -1406,12 +1600,13 @@
           break;
 
         case 'open-activity-item': {
-          const item = S.ui.notifications.items.find(x => x.id === id);
+          const role = D.getActiveNotificationRole();
+          const item = D.getNotificationBucket(role).items.find(x => x.id === id);
           if (!item) break;
           item.read = true;
           renderBellBadges(false);
           closeAllModals();
-          if (S.ui.loggedInGuruId && !S.ui.isPreviewMode && item.reportId) {
+          if (role === 'teacher' && item.reportId) {
             openAnalysisModal(item.reportId);
           } else {
             S.ui.currentStep = 1;
@@ -1429,7 +1624,6 @@
     const res = await D.loadPublicDirectory();
     if (!res.ok) showToast(res.message || 'Gagal memuat data server.');
 
-    // Deteksi parameter ?guruId=... dari link khusus kelas
     const params = new URLSearchParams(global.location.search);
     const urlGuruId = params.get('guruId');
     if (urlGuruId && D.getTeacherById(urlGuruId)) {
@@ -1439,14 +1633,16 @@
 
     renderApp();
 
-    // Pembaruan jam WIB & hitung mundur setiap 30 detik
+    // Perbarui jam WIB & hitung mundur sesi otomatis setiap 30 detik (tanpa mengganggu input PIN)
     clearInterval(clockTimer);
     clockTimer = setInterval(() => {
       const el = $('wib-clock-pill');
       if (el) el.textContent = D.getWibClockText();
+      if (!isTeacherPortalActive() && S.ui.currentStep === 1) {
+        renderSessionCards(isCurrentStudentVerified(), D.getTeacherById(S.ui.activeGuruId));
+      }
     }, 30000);
 
-    // Buka kunci audio browser pada interaksi pertama pengguna
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
     // Polling notifikasi real-time setiap 25 detik (Mode Online Server)
@@ -1458,9 +1654,9 @@
         playNotificationSound(hasUrgent);
         renderBellBadges(true);
         showToast(poll.events[0].title);
-        if (S.ui.loggedInGuruId && !S.ui.isPreviewMode && S.ui.activeTab === 'overview') {
+        if (isTeacherPortalActive() && S.ui.activeTab === 'overview') {
           renderTeacherPortal();
-        } else if (!S.ui.loggedInGuruId && S.ui.currentStep === 1) {
+        } else if (!isTeacherPortalActive() && S.ui.currentStep === 1) {
           renderStep1();
         }
       }
