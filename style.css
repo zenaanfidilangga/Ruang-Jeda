@@ -95,7 +95,7 @@ h1, h2, h3, h4, .brand-title {
   }
 }
 
-/* ===== Topbar ===== */
+/* ===== Topbar & Logo ===== */
 .topbar {
   max-width: 780px;
   margin: 18px auto 10px;
@@ -118,6 +118,17 @@ h1, h2, h3, h4, .brand-title {
   place-items: center;
   box-shadow: 0 6px 16px rgba(38, 42, 61, 0.08);
   border: 2px solid #ffe8a3;
+  overflow: hidden;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.app-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  display: block;
 }
 
 .brand-title { font-size: 1.32rem; line-height: 1.15; }
@@ -620,7 +631,7 @@ h1, h2, h3, h4, .brand-title {
   margin-top: 6px;
 }
 
-/* ===== Stiker Emosi & Tag Pemicu ===== */
+/* ===== Stiker Emosi SVG Kawaii-Sporty & Tag Pemicu ===== */
 .sub-block { margin-bottom: 20px; }
 .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .sub-head h3 { font-size: 1.05rem; }
@@ -637,12 +648,19 @@ h1, h2, h3, h4, .brand-title {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-family: inherit;
   font-weight: 800;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--ink);
   transition: transform 0.16s ease, border-color 0.2s, background 0.2s;
+}
+
+.emotion-svg-wrap {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
 }
 
 .emotion-btn:hover { transform: translateY(-2px); border-color: #c0c8ff; }
@@ -780,16 +798,23 @@ h1, h2, h3, h4, .brand-title {
 .btn-wa-direct {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   background: #16a34a;
   color: #fff;
   text-decoration: none;
-  font-weight: 800;
-  font-size: 0.86rem;
+  border: none;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 14px;
+  cursor: pointer;
   box-shadow: 0 4px 0 #117a37;
+  transition: transform 0.12s ease;
 }
+
+.btn-wa-direct:hover { transform: translateY(-1px); }
 
 /* ===== Tombol Squishy Fun ===== */
 .stage-actions { display: flex; gap: 10px; margin-top: 18px; }
@@ -808,13 +833,18 @@ h1, h2, h3, h4, .brand-title {
   font-weight: 600;
   cursor: pointer;
   box-shadow: var(--shadow-pop);
-  transition: transform 0.12s ease, opacity 0.2s;
+  transition: transform 0.12s ease, opacity 0.2s, box-shadow 0.2s;
 }
 
 .btn-primary-fun:hover:not(:disabled) { transform: translateY(-2px); }
 .btn-primary-fun:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(43, 55, 168, 0.24); }
 .btn-primary-fun:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 .btn-primary-fun.full { width: 100%; }
+
+.btn-save-glow {
+  background: linear-gradient(135deg, #5b6cff, #16a37f);
+  box-shadow: 0 6px 18px rgba(22, 163, 127, 0.3);
+}
 
 .btn-soft-fun {
   background: #fff;
@@ -911,9 +941,34 @@ h1, h2, h3, h4, .brand-title {
 .risk-badge.yellow { background: #fef3c7; color: #92400e; }
 .risk-badge.green { background: #d1fae5; color: #065f46; }
 
-.bar-row { display: grid; grid-template-columns: 120px 1fr 44px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; }
+.bar-row { display: grid; grid-template-columns: 155px 1fr 44px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; }
 .bar-track { background: #f0eff7; height: 11px; border-radius: 999px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+.unreported-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.unreported-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #faf9fd;
+  border: 1.6px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 10px 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.unreported-chip button {
+  border: none;
+  background: #e9fbf0;
+  color: #15803d;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
 
 .roster-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .roster-table th, .roster-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
@@ -935,6 +990,50 @@ h1, h2, h3, h4, .brand-title {
 }
 
 .draft-reply-btn:hover { background: #eaefff; }
+
+/* ===== Detail Analisis, Riwayat Tren & Bar Aksi WA ===== */
+.crisis-banner {
+  background: #fef2f2;
+  border: 2px solid #fca5a5;
+  color: #991b1b;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.history-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.79rem;
+  background: #faf9fd;
+  border: 1.4px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  flex-wrap: wrap;
+}
+
+.analysis-action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.wa-copy-row {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+}
 
 /* ===== Footer ===== */
 .app-footer {
@@ -987,6 +1086,7 @@ h1, h2, h3, h4, .brand-title {
 
 .modal-wide { max-width: 680px; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.modal-foot { margin-top: 14px; }
 .btn-close-x { border: none; background: #f3f2f8; width: 32px; height: 32px; border-radius: 50%; font-weight: 800; cursor: pointer; }
 
 .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f4f3fa; padding: 5px; border-radius: 14px; margin-bottom: 14px; }
@@ -1024,8 +1124,9 @@ h1, h2, h3, h4, .brand-title {
 
 /* ===== Responsif HP ===== */
 @media (max-width: 680px) {
-  .form-grid-2, .session-grid, .followup-grid, .kpi-grid { grid-template-columns: 1fr; }
+  .form-grid-2, .session-grid, .followup-grid, .kpi-grid, .analysis-action-grid { grid-template-columns: 1fr; }
   .emotion-grid { grid-template-columns: repeat(2, 1fr); }
   .stepper span:last-child { display: none; }
   .card-stage { padding: 18px 15px; }
+  .bar-row { grid-template-columns: 115px 1fr 38px; }
 }
