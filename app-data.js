@@ -1,17 +1,17 @@
 /* =====================================================================
-   RUANG JEDA ⚡ — CORE DATA, ENGINE ANALISIS & API CLIENT (FINAL)
-   File: app-data.js
+   RUANG JEDA ⚡ — PART 3/5: CORE DATA, ENGINE ANALISIS & API CLIENT
+   File: app-data.js (Final Lengkap)
    ===================================================================== */
 (function (global) {
   'use strict';
 
   // TEMPEL URL WEB APP APPS SCRIPT (/exec) ANDA DI SINI:
-  const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxE8aIvAmmUwEK5siwHN51rIZXqGYTQPbVKWtoWb1hDEZs-l0MSOh-pm8gqEnk5X-BI/exec';
+  const DEFAULT_SHEET_URL = '';
 
-  const STORAGE_KEY = 'ruang_jeda_nataru_v2';
-  const SHEET_URL_KEY = 'ruang_jeda_sheet_url_v2';
+  const STORAGE_KEY = 'ruang_jeda_nataru_v3';
+  const SHEET_URL_KEY = 'ruang_jeda_sheet_url_v3';
 
-  /* ---------- Master Data Sesi, Emosi, Pemicu & Lencana ---------- */
+  /* ---------- Master Data Sesi ---------- */
   const SESSIONS = [
     {
       id: 'bebas',
@@ -65,15 +65,64 @@
     }
   ];
 
+  /* ---------- Stiker Emosi SVG Kawaii-Sporty ---------- */
   const EMOTIONS = [
-    { id: 'senang', label: 'Senang / Lega', ico: '😄', tone: 'pos' },
-    { id: 'tenang', label: 'Tenang / Santai', ico: '😌', tone: 'pos' },
-    { id: 'semangat', label: 'Semangat', ico: '🔥', tone: 'pos' },
-    { id: 'biasa', label: 'Biasa Saja', ico: '🙂', tone: 'neu' },
-    { id: 'capek', label: 'Capek / Mager', ico: '😴', tone: 'low' },
-    { id: 'bosan', label: 'Bosan / Sepi', ico: '🫥', tone: 'low' },
-    { id: 'cemas', label: 'Cemas / Overthinking', ico: '😟', tone: 'distress' },
-    { id: 'sedih', label: 'Sedih / Kesal', ico: '😢', tone: 'distress' }
+    {
+      id: 'senang',
+      label: 'Senang / Lega',
+      ico: '😄',
+      tone: 'pos',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#FFE082" stroke="#262A3D" stroke-width="2.4"/><path d="M11 17C16 14 28 14 33 17" stroke="#16A37F" stroke-width="4" stroke-linecap="round"/><path d="M14.5 22C15.8 20 18.2 20 19.5 22" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><path d="M24.5 22C25.8 20 28.2 20 29.5 22" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><path d="M16 26.5C17.5 31.5 26.5 31.5 28 26.5Z" fill="#FF6B6B" stroke="#262A3D" stroke-width="2" stroke-linejoin="round"/><circle cx="12.5" cy="26" r="2" fill="#FF9E9E"/><circle cx="31.5" cy="26" r="2" fill="#FF9E9E"/></svg>`
+    },
+    {
+      id: 'tenang',
+      label: 'Tenang / Santai',
+      ico: '😌',
+      tone: 'pos',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#C8F7E5" stroke="#262A3D" stroke-width="2.4"/><path d="M14.5 22.5C16 24 18 24 19.5 22.5" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><path d="M24.5 22.5C26 24 28 24 29.5 22.5" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><path d="M18.5 28C20.5 30 23.5 30 25.5 28" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><circle cx="12.5" cy="26" r="2" fill="#86EFAC"/><circle cx="31.5" cy="26" r="2" fill="#86EFAC"/><path d="M32 9L34 12L37 13L34 14L32 17L30 14L27 13L30 12Z" fill="#5B6CFF"/></svg>`
+    },
+    {
+      id: 'semangat',
+      label: 'Semangat',
+      ico: '🔥',
+      tone: 'pos',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#FFD6A5" stroke="#262A3D" stroke-width="2.4"/><path d="M10 18C15 15 29 15 34 18" stroke="#FF6B6B" stroke-width="4.5" stroke-linecap="round"/><circle cx="17" cy="23" r="2.2" fill="#262A3D"/><circle cx="27" cy="23" r="2.2" fill="#262A3D"/><path d="M17.5 28C20 30.8 24 30.8 26.5 28" stroke="#262A3D" stroke-width="2.4" stroke-linecap="round"/><path d="M35 6L31.5 13H36L32.5 19" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      id: 'biasa',
+      label: 'Biasa Saja',
+      ico: '🙂',
+      tone: 'neu',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#E9ECFF" stroke="#262A3D" stroke-width="2.4"/><circle cx="17" cy="22" r="2.1" fill="#262A3D"/><circle cx="27" cy="22" r="2.1" fill="#262A3D"/><path d="M18 28.5C20 29.8 24 29.8 26 28.5" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><circle cx="13" cy="26" r="1.8" fill="#C7D2FE"/><circle cx="31" cy="26" r="1.8" fill="#C7D2FE"/></svg>`
+    },
+    {
+      id: 'capek',
+      label: 'Capek / Mager',
+      ico: '😴',
+      tone: 'low',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#E2E8F0" stroke="#262A3D" stroke-width="2.4"/><path d="M14.5 23H19.5" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><path d="M24.5 23H29.5" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="22" cy="29" rx="2.6" ry="2" fill="#94A3B8" stroke="#262A3D" stroke-width="1.8"/><path d="M31 9H36L31 14H36" stroke="#5B6CFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      id: 'bosan',
+      label: 'Bosan / Sepi',
+      ico: '🫥',
+      tone: 'low',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#EDE9FE" stroke="#262A3D" stroke-width="2.4"/><circle cx="17" cy="22.5" r="2" fill="#262A3D"/><circle cx="27" cy="22.5" r="2" fill="#262A3D"/><path d="M17.5 29H26.5" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><path d="M11 12C13 9 18 9 19.5 11.5C21.5 10.5 24 12 24 14H10.5C9.5 14 9.5 12.2 11 12Z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.4"/></svg>`
+    },
+    {
+      id: 'cemas',
+      label: 'Cemas / Overthinking',
+      ico: '😟',
+      tone: 'distress',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#FEF3C7" stroke="#262A3D" stroke-width="2.4"/><path d="M14.5 19L19 17.5" stroke="#262A3D" stroke-width="2" stroke-linecap="round"/><path d="M29.5 19L25 17.5" stroke="#262A3D" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="23" r="2.1" fill="#262A3D"/><circle cx="27" cy="23" r="2.1" fill="#262A3D"/><path d="M17 29.5C18.5 27.5 20.2 30.5 22 28.8C23.8 27.2 25.5 30.5 27 28.8" stroke="#262A3D" stroke-width="2.1" stroke-linecap="round"/><path d="M33 14C34.8 16.5 34.8 18.8 33 18.8C31.2 18.8 31.2 16.5 33 14Z" fill="#60A5FA" stroke="#262A3D" stroke-width="1.4"/></svg>`
+    },
+    {
+      id: 'sedih',
+      label: 'Sedih / Kesal',
+      ico: '😢',
+      tone: 'distress',
+      svg: `<svg viewBox="0 0 44 44" width="42" height="42" fill="none"><circle cx="22" cy="23" r="16" fill="#FFE4E6" stroke="#262A3D" stroke-width="2.4"/><circle cx="17" cy="22.5" r="2.1" fill="#262A3D"/><circle cx="27" cy="22.5" r="2.1" fill="#262A3D"/><path d="M17.5 30.2C19.5 27.5 24.5 27.5 26.5 30.2" stroke="#262A3D" stroke-width="2.3" stroke-linecap="round"/><path d="M15 26.5C16.3 28.5 16.3 30.3 15 30.3C13.7 30.3 13.7 28.5 15 26.5Z" fill="#60A5FA"/></svg>`
+    }
   ];
 
   const TRIGGERS = [
@@ -140,7 +189,7 @@
     'dipukul', 'kekerasan', 'dibully', 'diancam', 'putus asa', 'tidak berguna', 'gak kuat lagi', 'nggak kuat lagi'
   ];
 
-  /* ---------- Data Demo Lokal (Saat URL Apps Script Belum Diisi) ---------- */
+  /* ---------- Data Demo Lokal (Jika URL Apps Script Belum Diisi) ---------- */
   function createDemoStore() {
     const now = Date.now();
     return {
@@ -179,14 +228,31 @@
           studentId: 's_r2',
           studentName: 'Bima Pratama',
           sessionId: 'bebas',
+          timestamp: new Date(now - 3600 * 1000 * 26).toISOString(),
+          energy: 60,
+          emotions: ['Biasa Saja'],
+          triggers: ['🎮 Game / Hobi'],
+          promptText: DEFAULT_RANDOM_PROMPTS[0].text,
+          promptAnswer: 'Lagu santai lo-fi sore hari.',
+          story: '',
+          followup: 'read_only',
+          teacherReply: '',
+          teacherReplyAt: ''
+        },
+        {
+          id: 'rep_demo_3',
+          guruId: 'guru_ratna',
+          studentId: 's_r2',
+          studentName: 'Bima Pratama',
+          sessionId: 'sesi1',
           timestamp: new Date(now - 3600 * 1000 * 3).toISOString(),
           energy: 25,
           emotions: ['Cemas / Overthinking', 'Capek / Mager'],
           triggers: ['🏠 Suasana Rumah', '😴 Jam Tidur & Istirahat'],
-          promptText: DEFAULT_RANDOM_PROMPTS[2].text,
-          promptAnswer: 'Kayak mendung sore yang nggak kunjung hujan, agak pengap di dada.',
-          story: 'Di rumah lagi sering dibandingin sama kakak soal nilai rapor kemarin, jadinya susah tidur.',
-          followup: 'reply',
+          promptText: DEFAULT_SCHEDULED_PROMPTS[0].text,
+          promptAnswer: 'Pengen istirahat dari omongan soal nilai rapor kemarin.',
+          story: 'Di rumah lagi sering dibandingin sama kakak soal nilai rapor, jadinya susah tidur.',
+          followup: 'japri',
           teacherReply: '',
           teacherReplyAt: ''
         }
@@ -196,11 +262,12 @@
     };
   }
 
-  /* ---------- State Aplikasi Global ---------- */
+  /* ---------- State Global (Memori Guru & Siswa Terisolasi Penuh) ---------- */
   const appState = {
     teachers: [],
     students: [],
-    reports: [],
+    teacherReports: [],
+    studentReports: [],
     classCounts: {},
     scheduledPrompts: JSON.parse(JSON.stringify(DEFAULT_SCHEDULED_PROMPTS)),
     randomPrompts: JSON.parse(JSON.stringify(DEFAULT_RANDOM_PROMPTS)),
@@ -235,9 +302,8 @@
       },
       notifications: {
         soundEnabled: true,
-        items: [],
-        knownReportIds: [],
-        knownReplies: {}
+        teacher: { items: [], knownReportIds: [] },
+        student: { items: [], knownReportIds: [], knownReplies: {} }
       }
     }
   };
@@ -303,7 +369,6 @@
   async function apiPost(action, body) {
     const url = getSheetUrl();
     const payload = Object.assign({ action }, body || {});
-    // Menggunakan text/plain agar bebas preflight CORS pada Google Apps Script
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -314,7 +379,7 @@
     return JSON.parse(txt);
   }
 
-  /* ---------- Inisialisasi Direktori Publik ---------- */
+  /* ---------- Muat Direktori Publik ---------- */
   async function loadPublicDirectory() {
     if (isOnlineMode()) {
       try {
@@ -333,11 +398,10 @@
         }
         return { ok: false, online: true, message: (json && json.message) || 'Gagal memuat server.' };
       } catch (err) {
-        return { ok: false, online: true, message: 'Tidak bisa terhubung ke Apps Script. Periksa URL /exec & izin Anyone.' };
+        return { ok: false, online: true, message: 'Tidak bisa terhubung ke Apps Script. Pastikan URL /exec & akses Anyone sudah benar.' };
       }
     }
 
-    // Mode Demo Lokal
     const demo = loadLocalDemo();
     appState.teachers = demo.teachers.map(t => ({ id: t.id, nama: t.nama, kelas: t.kelas, wa: t.wa }));
     appState.students = demo.students.map(s => ({ id: s.id, guruId: s.guruId, nama: s.nama }));
@@ -350,7 +414,6 @@
   /* ---------- Helper Waktu WIB & Jadwal ---------- */
   function getWibClockText() {
     try {
-      const now = new Date();
       const fmt = new Intl.DateTimeFormat('id-ID', {
         timeZone: 'Asia/Jakarta',
         day: '2-digit',
@@ -358,7 +421,7 @@
         hour: '2-digit',
         minute: '2-digit',
         hour12: false
-      }).format(now);
+      }).format(new Date());
       return `🕒 ${fmt} WIB`;
     } catch (e) {
       return '🕒 WIB';
@@ -415,13 +478,13 @@
   }
 
   function getReportsByGuru(guruId) {
-    return appState.reports
+    return appState.teacherReports
       .filter(r => r.guruId === guruId)
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
   }
 
   function getStudentReports(guruId, studentId) {
-    return appState.reports
+    return appState.studentReports
       .filter(r => r.guruId === guruId && r.studentId === studentId)
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
   }
@@ -476,7 +539,7 @@
     ];
   }
 
-  /* ---------- Mesin Analisis Psikologis & Triage Guru ---------- */
+  /* ---------- Mesin Analisis Psikologis, Tren Energi & Draf WA ---------- */
   function analyzeReport(report, studentHistory, teacher) {
     const energy = Number(report.energy || 0);
     const emoText = (report.emotions || []).join(' ').toLowerCase();
@@ -486,11 +549,19 @@
     const hasDistressEmo = /cemas|overthinking|sedih|kesal/.test(emoText);
     const hasLowEmo = /capek|mager|bosan|sepi/.test(emoText);
 
-    // Hitung tren penurunan energi dibanding refleksi sebelumnya
     const sorted = (studentHistory || []).slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
     const idx = sorted.findIndex(x => x.id === report.id);
     const prev = idx >= 0 && sorted[idx + 1] ? sorted[idx + 1] : null;
-    const energyDelta = prev ? energy - Number(prev.energy || 0) : 0;
+    const energyDelta = prev ? energy - Number(prev.energy || 0) : null;
+
+    let trendLabel = 'Catatan pertama';
+    if (energyDelta !== null) {
+      if (energyDelta <= -20) trendLabel = `📉 Turun ${Math.abs(energyDelta)}% dari sesi sebelumnya`;
+      else if (energyDelta >= 20) trendLabel = `📈 Naik +${energyDelta}% dari sesi sebelumnya`;
+      else if (energyDelta < 0) trendLabel = `↘️ Turun ringan ${Math.abs(energyDelta)}%`;
+      else if (energyDelta > 0) trendLabel = `↗️ Naik ringan +${energyDelta}%`;
+      else trendLabel = '➡️ Stabil dari sesi sebelumnya';
+    }
 
     let risk = 'green';
     let riskLabel = 'Stabil & Positif';
@@ -499,21 +570,21 @@
     if (hasRedKeyword) {
       risk = 'red';
       riskLabel = 'Prioritas Tinggi (Sinyal Krisis)';
-      reasons.push('Terdeteksi kata kunci yang mengarah pada tekanan berat/keselamatan diri.');
+      reasons.push('Terdeteksi kata kunci yang mengarah pada tekanan berat atau keselamatan diri. Disarankan segera kontak personal & koordinasi orang tua secara bijak.');
     } else if (energy <= 30 || (energy <= 40 && hasDistressEmo) || report.followup === 'japri') {
       risk = 'red';
       riskLabel = report.followup === 'japri' ? 'Prioritas (Minta Japri WA)' : 'Perlu Perhatian Hangat';
       if (energy <= 30) reasons.push(`Energi sangat rendah (${energy}%).`);
       if (hasDistressEmo) reasons.push('Mengalami emosi cemas/sedih/kesal.');
-      if (report.followup === 'japri') reasons.push('Siswa aktif memilih jalur ngobrol lewat WhatsApp.');
-    } else if (energy <= 55 || hasDistressEmo || hasLowEmo || energyDelta <= -25) {
+      if (report.followup === 'japri') reasons.push('Siswa secara sadar memilih jalur ngobrol lewat WhatsApp.');
+    } else if (energy <= 55 || hasDistressEmo || hasLowEmo || (energyDelta !== null && energyDelta <= -25)) {
       risk = 'yellow';
       riskLabel = 'Pantau Ringan';
       if (energy <= 55) reasons.push(`Energi di level sedang-rendah (${energy}%).`);
-      if (hasDistressEmo || hasLowEmo) reasons.push('Ada kelelahan/kebosanan atau beban pikiran ringan.');
-      if (energyDelta <= -25) reasons.push(`Energi turun drastis (${energyDelta}%) dari sesi sebelumnya.`);
+      if (hasDistressEmo || hasLowEmo) reasons.push('Ada kelelahan, rasa sepi, atau pikiran yang mengganggu.');
+      if (energyDelta !== null && energyDelta <= -25) reasons.push(`Energi turun signifikan (${energyDelta}%) dibanding catatan sebelumnya.`);
     } else {
-      reasons.push(`Energi terjaga baik (${energy}%) dengan emosi cenderung adaptif.`);
+      reasons.push(`Energi terjaga baik (${energy}%) dengan emosi cenderung positif/adaptif.`);
     }
 
     const firstName = String(report.studentName || 'Kamu').split(' ')[0];
@@ -521,13 +592,13 @@
 
     const draftReplies = risk === 'red'
       ? [
-          `Terima kasih banyak ya ${firstName} sudah mau jujur cerita ke ${guruName}. Wajar banget merasa capek atau berat saat situasinya lagi nggak mudah. Kamu nggak sendirian—kalau mau ngobrol santai sebentar, ${guruName} siap mendengarkan ya 🤍`,
-          `Hai ${firstName}, ${guruName} sudah membaca catatanmu dengan saksama. Hebat banget kamu tetap mau mengenali perasaanmu hari ini. Pelan-pelan dulu ya, nggak perlu memaksakan diri.`
+          `Halo ${firstName}, terima kasih banyak ya sudah mau jujur cerita ke ${guruName} di Ruang Jeda. Wajar banget merasa berat saat situasinya lagi nggak mudah. Kamu nggak sendirian—kalau kamu nyaman ngobrol santai sebentar, ${guruName} siap mendengarkan ya 🤍`,
+          `Hai ${firstName}, ${guruName} sudah membaca catatanmu dengan saksama. Hebat banget kamu mau mengenali perasaanmu hari ini. Pelan-pelan dulu ya, nggak perlu memaksakan diri.`
         ]
       : risk === 'yellow'
       ? [
-          `Makasih sudah mampir ke Ruang Jeda, ${firstName}! Kalau baterai lagi setengah penuh begitu, coba kasih jeda ringan buat hal kecil yang kamu suka hari ini ya ⚡`,
-          `Halo ${firstName}, catatanmu sudah ${guruName} baca. Keren kamu sudah sadar sama ritme energimu sendiri—semoga istirahatmu makin nyenyak ya!`
+          `Makasih sudah mampir ke Ruang Jeda, ${firstName}! Kalau baterai lagi setengah penuh begitu, coba kasih jeda ringan buat satu hal kecil yang kamu suka hari ini ya ⚡`,
+          `Halo ${firstName}, catatanmu sudah ${guruName} baca. Keren kamu sudah peka sama ritme energimu sendiri—semoga istirahatmu makin nyenyak ya!`
         ]
       : [
           `Ikut senang bacanya, ${firstName}! Energi positifmu kerasa banget—simpan baik-baik momen kecil yang bikin kamu lega ini ya ✨`,
@@ -539,9 +610,29 @@
       riskLabel,
       reasons,
       energyDelta,
+      trendLabel,
       hasRedKeyword,
       draftReplies
     };
+  }
+
+  function buildAnalysisWaMessage(report, teacher, customText) {
+    const guruName = teacher ? teacher.nama : 'Guru';
+    const firstName = String(report.studentName || 'Kamu').split(' ')[0];
+    const sess = getSessionById(report.sessionId);
+    const body = String(customText || '').trim();
+    if (body) {
+      return `Halo ${firstName} 👋\nIni ${guruName} menanggapi catatanmu di Ruang Jeda (${sess.title}):\n\n${body}`;
+    }
+    return `Halo ${firstName} 👋\n${guruName} sudah membaca catatanmu di Ruang Jeda (${sess.title}). Terima kasih sudah mau berbagi kabar ya. Kalau lagi ingin ngobrol santai sebentar, ${guruName} siap mendengarkan 🤍`;
+  }
+
+  function buildUnreportedWaMessage(studentName, teacher, sessionTitle) {
+    const firstName = String(studentName || 'Kamu').split(' ')[0];
+    const guruName = teacher ? teacher.nama : 'Guru';
+    const link = teacher ? buildClassLink(teacher.id) : global.location.href.split('?')[0];
+    const sesiPart = sessionTitle ? ` (${sessionTitle})` : '';
+    return `Halo ${firstName} 👋 Semoga liburannya menyenangkan ya!\nKalau lagi senggang 2 menit, yuk mampir sebentar ke Ruang Jeda ⚡${sesiPart} buat cek kabar dirimu:\n${link}\n\nSantai aja, bukan tugas kok ✨ — ${guruName}`;
   }
 
   function buildStudentMirror(report) {
@@ -576,7 +667,7 @@
         token: json.token,
         pinStatus: json.pinStatus || 'default'
       };
-      appState.reports = json.reports || [];
+      appState.studentReports = json.reports || [];
       return { ok: true, pinStatus: json.pinStatus || 'default' };
     }
 
@@ -592,16 +683,14 @@
       token: 'local_student_tok',
       pinStatus: st.pinStatus || 'default'
     };
-    appState.reports = demo.reports.filter(r => r.guruId === guruId && r.studentId === studentId);
+    appState.studentReports = demo.reports.filter(r => r.guruId === guruId && r.studentId === studentId);
     return { ok: true, pinStatus: st.pinStatus || 'default' };
   }
 
   function logoutStudentPin() {
     appState.ui.studentAuth = { verified: false, studentId: '', guruId: '', token: '', pinStatus: 'default' };
-    if (!appState.ui.loggedInGuruId) appState.reports = [];
-    appState.ui.notifications.items = [];
-    appState.ui.notifications.knownReportIds = [];
-    appState.ui.notifications.knownReplies = {};
+    appState.studentReports = [];
+    appState.ui.notifications.student = { items: [], knownReportIds: [], knownReplies: {} };
   }
 
   async function changeStudentPin(oldPin, newPin) {
@@ -637,30 +726,33 @@
     const auth = appState.ui.studentAuth;
     if (!auth.verified) return { ok: false, message: 'Silakan masukkan PIN dulu.' };
 
+    let saved = null;
     if (isOnlineMode()) {
       const json = await apiPost('submitReport', { token: auth.token, payload });
       if (!json || !json.ok) return { ok: false, message: (json && json.message) || 'Gagal menyimpan refleksi.' };
-      appState.reports.unshift(json.report);
-      appState.ui.lastSavedReport = json.report;
+      saved = json.report;
       appState.classCounts[payload.guruId] = Math.max(1, appState.classCounts[payload.guruId] || 0);
-      return { ok: true, report: json.report };
+    } else {
+      const demo = loadLocalDemo();
+      if (payload.sessionId !== 'bebas') {
+        const dup = demo.reports.some(r => r.guruId === payload.guruId && r.studentId === payload.studentId && r.sessionId === payload.sessionId);
+        if (dup) return { ok: false, message: 'Sesi terjadwal ini sudah pernah diisi.' };
+      }
+      saved = Object.assign({
+        id: 'rep_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        timestamp: new Date().toISOString(),
+        teacherReply: '',
+        teacherReplyAt: ''
+      }, payload);
+      demo.reports.unshift(saved);
+      saveLocalDemo(demo);
+      appState.classCounts = syncLocalCounts(demo);
     }
 
-    const demo = loadLocalDemo();
-    if (payload.sessionId !== 'bebas') {
-      const dup = demo.reports.some(r => r.guruId === payload.guruId && r.studentId === payload.studentId && r.sessionId === payload.sessionId);
-      if (dup) return { ok: false, message: 'Sesi terjadwal ini sudah pernah diisi.' };
+    appState.studentReports.unshift(saved);
+    if (appState.ui.loggedInGuruId === saved.guruId) {
+      appState.teacherReports.unshift(saved);
     }
-    const saved = Object.assign({
-      id: 'rep_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-      timestamp: new Date().toISOString(),
-      teacherReply: '',
-      teacherReplyAt: ''
-    }, payload);
-    demo.reports.unshift(saved);
-    saveLocalDemo(demo);
-    appState.reports.unshift(saved);
-    appState.classCounts = syncLocalCounts(demo);
     appState.ui.lastSavedReport = saved;
     return { ok: true, report: saved };
   }
@@ -678,8 +770,10 @@
         saveLocalDemo(demo);
       }
     }
-    const inMem = appState.reports.find(r => r.id === reportId);
-    if (inMem) inMem.followup = followup;
+    [appState.studentReports, appState.teacherReports].forEach(arr => {
+      const hit = arr.find(r => r.id === reportId);
+      if (hit) hit.followup = followup;
+    });
     if (appState.ui.lastSavedReport && appState.ui.lastSavedReport.id === reportId) {
       appState.ui.lastSavedReport.followup = followup;
     }
@@ -694,10 +788,9 @@
       appState.ui.loggedInGuruId = guruId;
       appState.ui.teacherToken = json.token;
       appState.ui.isPreviewMode = false;
-      // Gabungkan daftar siswa lengkap milik guru ini (termasuk pinStatus & pinAwalTampil)
       const others = appState.students.filter(s => s.guruId !== guruId);
       appState.students = others.concat(json.students || []);
-      appState.reports = json.reports || [];
+      appState.teacherReports = json.reports || [];
       return { ok: true };
     }
 
@@ -720,7 +813,48 @@
         pinAwalTampil: s.pinStatus === 'pribadi' ? '' : (s.pinAwalTampil || s.pin)
       }));
     appState.students = others.concat(myStudents);
-    appState.reports = demo.reports.filter(r => r.guruId === guruId);
+    appState.teacherReports = demo.reports.filter(r => r.guruId === guruId);
+    return { ok: true };
+  }
+
+  function logoutTeacher() {
+    appState.ui.loggedInGuruId = '';
+    appState.ui.teacherToken = '';
+    appState.ui.isPreviewMode = false;
+    appState.teacherReports = [];
+    appState.ui.notifications.teacher = { items: [], knownReportIds: [] };
+  }
+
+  async function refreshTeacherData() {
+    const guruId = appState.ui.loggedInGuruId;
+    if (!guruId) return { ok: false, message: 'Belum login.' };
+
+    if (isOnlineMode()) {
+      const json = await apiPost('pollUpdates', { token: appState.ui.teacherToken, includeStudents: true });
+      if (!json || !json.ok) {
+        return { ok: false, expired: Boolean(json && json.expired), message: (json && json.message) || 'Gagal menyegarkan data.' };
+      }
+      if (Array.isArray(json.reports)) appState.teacherReports = json.reports;
+      if (Array.isArray(json.students)) {
+        const others = appState.students.filter(s => s.guruId !== guruId);
+        appState.students = others.concat(json.students);
+      }
+      return { ok: true };
+    }
+
+    const demo = loadLocalDemo();
+    appState.teacherReports = demo.reports.filter(r => r.guruId === guruId);
+    const others = appState.students.filter(s => s.guruId !== guruId);
+    const myStudents = demo.students
+      .filter(s => s.guruId === guruId)
+      .map(s => ({
+        id: s.id,
+        guruId: s.guruId,
+        nama: s.nama,
+        pinStatus: s.pinStatus || 'default',
+        pinAwalTampil: s.pinStatus === 'pribadi' ? '' : (s.pinAwalTampil || s.pin)
+      }));
+    appState.students = others.concat(myStudents);
     return { ok: true };
   }
 
@@ -757,7 +891,7 @@
       if (!json || !json.ok) return { ok: false, message: (json && json.message) || 'Gagal mendaftar guru.' };
       appState.teachers.push({ id: teacherObj.id, nama: teacherObj.nama, kelas: teacherObj.kelas, wa: teacherObj.wa });
       appState.students = appState.students.concat(newStudents);
-      appState.reports = [];
+      appState.teacherReports = [];
       appState.ui.loggedInGuruId = guruId;
       appState.ui.teacherToken = json.token;
       appState.ui.isPreviewMode = false;
@@ -770,11 +904,41 @@
     saveLocalDemo(demo);
     appState.teachers.push({ id: teacherObj.id, nama: teacherObj.nama, kelas: teacherObj.kelas, wa: teacherObj.wa });
     appState.students = appState.students.concat(newStudents);
-    appState.reports = [];
+    appState.teacherReports = [];
     appState.ui.loggedInGuruId = guruId;
     appState.ui.teacherToken = 'local_teacher_tok';
     appState.ui.isPreviewMode = false;
     return { ok: true, guruId };
+  }
+
+  async function updateTeacherProfile(guruId, { kelas, wa }) {
+    const cleanKelas = String(kelas || '').trim();
+    const cleanWa = normalizeWaNumber(wa);
+    if (!cleanKelas) return { ok: false, message: 'Nama kelas tidak boleh kosong.' };
+
+    if (isOnlineMode()) {
+      const json = await apiPost('updateTeacherProfile', {
+        token: appState.ui.teacherToken,
+        guruId,
+        kelas: cleanKelas,
+        wa: cleanWa
+      });
+      if (!json || !json.ok) return { ok: false, message: (json && json.message) || 'Gagal memperbarui profil.' };
+    } else {
+      const demo = loadLocalDemo();
+      const t = demo.teachers.find(x => x.id === guruId);
+      if (t) {
+        t.kelas = cleanKelas;
+        t.wa = cleanWa;
+        saveLocalDemo(demo);
+      }
+    }
+    const localT = getTeacherById(guruId);
+    if (localT) {
+      localT.kelas = cleanKelas;
+      localT.wa = cleanWa;
+    }
+    return { ok: true };
   }
 
   async function addStudentsForTeacher(guruId, siswaRaw) {
@@ -795,6 +959,23 @@
     }
     appState.students = appState.students.concat(list);
     return { ok: true, added: list.length };
+  }
+
+  async function deleteStudentByTeacher(guruId, studentId) {
+    if (isOnlineMode()) {
+      const json = await apiPost('deleteStudent', {
+        token: appState.ui.teacherToken,
+        guruId,
+        studentId
+      });
+      if (!json || !json.ok) return { ok: false, message: (json && json.message) || 'Gagal menghapus murid.' };
+    } else {
+      const demo = loadLocalDemo();
+      demo.students = demo.students.filter(s => !(s.id === studentId && s.guruId === guruId));
+      saveLocalDemo(demo);
+    }
+    appState.students = appState.students.filter(s => !(s.id === studentId && s.guruId === guruId));
+    return { ok: true };
   }
 
   async function resetStudentPinByTeacher(guruId, studentId) {
@@ -844,11 +1025,13 @@
         saveLocalDemo(demo);
       }
     }
-    const target = appState.reports.find(r => r.id === reportId);
-    if (target) {
-      target.teacherReply = replyText;
-      target.teacherReplyAt = replyAt;
-    }
+    [appState.teacherReports, appState.studentReports].forEach(arr => {
+      const target = arr.find(r => r.id === reportId);
+      if (target) {
+        target.teacherReply = replyText;
+        target.teacherReplyAt = replyAt;
+      }
+    });
     return { ok: true };
   }
 
@@ -881,7 +1064,6 @@
     sessionsList.forEach(s => {
       if (!s.unlockWib) return;
       const datePart = s.unlockWib.slice(0, 10).replace(/-/g, '');
-      // 17:30 WIB = 10:30 UTC
       lines.push(
         'BEGIN:VEVENT',
         `UID:${s.id}-ruangjeda@nataru`,
@@ -916,25 +1098,34 @@
   }
 
   /* ---------- Sistem Riwayat Aktivitas & Polling Real-Time ---------- */
+  function getActiveNotificationRole() {
+    return (appState.ui.loggedInGuruId && !appState.ui.isPreviewMode) ? 'teacher' : 'student';
+  }
+
+  function getNotificationBucket(role) {
+    const r = role || getActiveNotificationRole();
+    return appState.ui.notifications[r];
+  }
+
   function seedNotificationSnapshot(role) {
-    const n = appState.ui.notifications;
-    n.items = [];
+    const bucket = getNotificationBucket(role);
+    bucket.items = [];
     const list = role === 'teacher'
       ? getReportsByGuru(appState.ui.loggedInGuruId)
       : getStudentReports(appState.ui.activeGuruId, appState.ui.activeStudentId);
 
-    n.knownReportIds = list.map(r => r.id);
-    n.knownReplies = {};
-    list.forEach(r => {
-      n.knownReplies[r.id] = String(r.teacherReply || '');
-    });
+    bucket.knownReportIds = list.map(r => r.id);
+    if (role === 'student') {
+      bucket.knownReplies = {};
+      list.forEach(r => { bucket.knownReplies[r.id] = String(r.teacherReply || ''); });
+    }
 
-    list.slice(0, 6).forEach(r => {
+    list.slice(0, 8).forEach(r => {
       const sess = getSessionById(r.sessionId);
       if (role === 'teacher') {
         const guru = getTeacherById(appState.ui.loggedInGuruId);
         const an = analyzeReport(r, list.filter(x => x.studentId === r.studentId), guru);
-        n.items.push({
+        bucket.items.push({
           id: 'act_init_' + r.id,
           role: 'teacher',
           title: `${r.studentName} mengisi ${sess.title}`,
@@ -944,9 +1135,9 @@
           urgent: an.risk === 'red',
           reportId: r.id
         });
-      } else if (r.followup === 'reply' && r.teacherReply) {
+      } else if (r.teacherReply) {
         const guru = getTeacherById(appState.ui.activeGuruId);
-        n.items.push({
+        bucket.items.push({
           id: 'act_init_rep_' + r.id,
           role: 'student',
           title: `💌 Balasan dari ${guru ? guru.nama : 'Guru'}`,
@@ -960,24 +1151,25 @@
     });
   }
 
-  function addActivityItem(item) {
-    const n = appState.ui.notifications;
-    n.items.unshift(Object.assign({
+  function addActivityItem(role, item) {
+    const bucket = getNotificationBucket(role);
+    bucket.items.unshift(Object.assign({
       id: 'act_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      role,
       time: new Date().toISOString(),
       read: false,
       urgent: false,
       reportId: ''
     }, item));
-    if (n.items.length > 25) n.items = n.items.slice(0, 25);
+    if (bucket.items.length > 25) bucket.items = bucket.items.slice(0, 25);
   }
 
-  function markAllNotificationsRead() {
-    appState.ui.notifications.items.forEach(it => { it.read = true; });
+  function markAllNotificationsRead(role) {
+    getNotificationBucket(role).items.forEach(it => { it.read = true; });
   }
 
-  function getUnreadNotificationCount() {
-    return appState.ui.notifications.items.filter(it => !it.read).length;
+  function getUnreadNotificationCount(role) {
+    return getNotificationBucket(role).items.filter(it => !it.read).length;
   }
 
   async function pollRealtimeUpdates() {
@@ -987,14 +1179,18 @@
     const isStudent = Boolean(!isTeacher && appState.ui.studentAuth.verified && appState.ui.studentAuth.token);
     if (!isTeacher && !isStudent) return { ok: true, events: [] };
 
+    const role = isTeacher ? 'teacher' : 'student';
     const token = isTeacher ? appState.ui.teacherToken : appState.ui.studentAuth.token;
+    const bucket = getNotificationBucket(role);
+
     try {
       const json = await apiPost('pollUpdates', { token });
-      if (!json || !json.ok || !Array.isArray(json.reports)) return { ok: false, events: [] };
+      if (!json || !json.ok || !Array.isArray(json.reports)) {
+        return { ok: false, expired: Boolean(json && json.expired), events: [] };
+      }
 
-      const n = appState.ui.notifications;
       const newEvents = [];
-      const knownSet = new Set(n.knownReportIds);
+      const knownSet = new Set(bucket.knownReportIds);
 
       if (isTeacher) {
         const guru = getTeacherById(appState.ui.loggedInGuruId);
@@ -1004,7 +1200,6 @@
             const an = analyzeReport(r, stHist, guru);
             const sess = getSessionById(r.sessionId);
             const ev = {
-              role: 'teacher',
               title: `${an.risk === 'red' ? '🚨' : '📝'} Refleksi baru: ${r.studentName}`,
               desc: `${sess.title} • Energi ${r.energy}%${r.followup === 'japri' ? ' • Minta Japri WA' : ''}`,
               time: r.timestamp,
@@ -1012,20 +1207,21 @@
               urgent: an.risk === 'red' || r.followup === 'japri',
               reportId: r.id
             };
-            addActivityItem(ev);
+            addActivityItem('teacher', ev);
             newEvents.push(ev);
           }
         });
+        appState.teacherReports = json.reports;
       } else {
         const guru = getTeacherById(appState.ui.activeGuruId);
         const guruName = guru ? guru.nama : 'Guru';
         json.reports.forEach(r => {
-          const prevReply = n.knownReplies[r.id] || '';
+          const prevReply = bucket.knownReplies[r.id] || '';
           const curReply = String(r.teacherReply || '');
-          if (r.followup === 'reply' && curReply && curReply !== prevReply) {
+          // Munculkan notifikasi untuk balasan baru apa pun opsi tindak lanjutnya
+          if (curReply && curReply !== prevReply) {
             const sess = getSessionById(r.sessionId);
             const ev = {
-              role: 'student',
               title: `💌 Balasan baru dari ${guruName}!`,
               desc: `${sess.title}: "${curReply.slice(0, 80)}"`,
               time: r.teacherReplyAt || new Date().toISOString(),
@@ -1033,18 +1229,17 @@
               urgent: false,
               reportId: r.id
             };
-            addActivityItem(ev);
+            addActivityItem('student', ev);
             newEvents.push(ev);
           }
         });
+        appState.studentReports = json.reports;
+        bucket.knownReplies = {};
+        json.reports.forEach(r => { bucket.knownReplies[r.id] = String(r.teacherReply || ''); });
       }
 
-      appState.reports = json.reports;
-      n.knownReportIds = json.reports.map(r => r.id);
-      n.knownReplies = {};
-      json.reports.forEach(r => { n.knownReplies[r.id] = String(r.teacherReply || ''); });
-
-      return { ok: true, events: newEvents };
+      bucket.knownReportIds = json.reports.map(r => r.id);
+      return { ok: true, role, events: newEvents };
     } catch (e) {
       return { ok: false, events: [] };
     }
@@ -1078,6 +1273,8 @@
     buildClassLink,
     computeStudentBadges,
     analyzeReport,
+    buildAnalysisWaMessage,
+    buildUnreportedWaMessage,
     buildStudentMirror,
     studentLogin,
     logoutStudentPin,
@@ -1085,13 +1282,19 @@
     submitStudentReport,
     updateReportFollowup,
     teacherLogin,
+    logoutTeacher,
+    refreshTeacherData,
     registerTeacher,
+    updateTeacherProfile,
     addStudentsForTeacher,
+    deleteStudentByTeacher,
     resetStudentPinByTeacher,
     saveTeacherReply,
     savePromptsBank,
     buildIcsContent,
     exportTeacherCsv,
+    getActiveNotificationRole,
+    getNotificationBucket,
     seedNotificationSnapshot,
     addActivityItem,
     markAllNotificationsRead,
