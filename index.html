@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ruang Jeda ⚡ — Refleksi Libur Nataru</title>
+  <link rel="icon" type="image/png" href="logo.png?v=2" />
+  <link rel="apple-touch-icon" href="logo.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -23,8 +25,9 @@
   <!-- Header Siswa -->
   <header id="app-topbar" class="topbar">
     <div class="brand-wrap">
-      <div class="mascot-badge" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="34" height="34" fill="none">
+      <div class="mascot-badge">
+        <img src="logo.png" alt="Logo Ruang Jeda" class="app-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+        <svg class="app-logo-fallback" style="display:none;" viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true">
           <circle cx="24" cy="26" r="17" fill="#FFE082" stroke="#2D3142" stroke-width="2.6"/>
           <path d="M9 21C14 17 34 17 39 21" stroke="#FF6B6B" stroke-width="5.5" stroke-linecap="round"/>
           <path d="M9 21C14 17 34 17 39 21" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>
@@ -95,7 +98,7 @@
       <!-- Gerbang Keamanan PIN Siswa -->
       <div id="student-pin-gate" class="pin-gate-card hidden"></div>
 
-      <!-- Koleksi Lencana Pribadi (Muncul setelah PIN terverifikasi) -->
+      <!-- Koleksi Lencana Pribadi -->
       <div id="student-badge-shelf" class="badge-shelf hidden"></div>
 
       <!-- Pilihan Sesi: Ruang Cerita Bebas -->
@@ -144,7 +147,7 @@
         </div>
       </div>
 
-      <!-- Stiker Emosi Kawaii-Sporty -->
+      <!-- Stiker Emosi SVG Kawaii-Sporty -->
       <div class="sub-block">
         <div class="sub-head">
           <h3>Pilih 1–2 perasaan yang paling kerasa</h3>
@@ -153,7 +156,7 @@
         <div id="emotion-grid" class="emotion-grid"></div>
       </div>
 
-      <!-- Tag Pemicu 1-Klik (Termasuk Urusan Hati / Gebetan) -->
+      <!-- Tag Pemicu 1-Klik -->
       <div class="sub-block">
         <div class="sub-head">
           <h3>Apa yang paling memengaruhi rasamu belakangan ini?</h3>
@@ -227,16 +230,30 @@
   <!-- ==================== PORTAL PAK / BU GURU ==================== -->
   <section id="teacher-view" class="teacher-shell hidden">
     <div class="teacher-header-card">
-      <div>
-        <span class="pill-nudge">🛡️ Ruang Analitik &amp; Pendampingan</span>
-        <h2 id="teacher-name-title">Dashboard Guru</h2>
-        <p id="teacher-class-sub" class="teacher-sub"></p>
+      <div class="brand-wrap">
+        <div class="mascot-badge">
+          <img src="logo.png" alt="Logo Ruang Jeda" class="app-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <svg class="app-logo-fallback" style="display:none;" viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true">
+            <circle cx="24" cy="26" r="17" fill="#FFE082" stroke="#2D3142" stroke-width="2.6"/>
+            <path d="M9 21C14 17 34 17 39 21" stroke="#FF6B6B" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="18" cy="27" r="2.2" fill="#2D3142"/>
+            <circle cx="30" cy="27" r="2.2" fill="#2D3142"/>
+            <path d="M20 32.5C21.5 34.5 26.5 34.5 28 32.5" stroke="#2D3142" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M36 7L32 15H37L33 22" stroke="#FF8A00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="pill-nudge">🛡️ Ruang Analitik &amp; Pendampingan</span>
+          <h2 id="teacher-name-title">Dashboard Guru</h2>
+          <p id="teacher-class-sub" class="teacher-sub"></p>
+        </div>
       </div>
       <div class="teacher-head-actions">
         <button id="btn-bell-teacher" type="button" class="btn-bell" data-action="open-activity" aria-label="Notifikasi laporan baru">
           <span class="bell-ico">🔔</span>
           <span id="badge-bell-teacher" class="bell-badge hidden">0</span>
         </button>
+        <button id="btn-refresh-teacher" type="button" class="btn-mini-soft" data-action="refresh-teacher">🔄 Segarkan</button>
         <button id="btn-preview-student" type="button" class="btn-mini-soft" data-action="preview-student">👁️ Lihat Tampilan Siswa</button>
         <button id="btn-anon-mode" type="button" class="btn-mini-soft" data-action="toggle-anon">🎭 Mode Presentasi: OFF</button>
         <button id="btn-add-teacher-top" type="button" class="btn-mini-soft" data-action="open-register-modal">+ Tambah Pak/Bu Guru</button>
@@ -258,7 +275,7 @@
     <div id="tab-panel-database" class="tab-panel hidden"></div>
   </section>
 
-  <!-- Footer Bersih (Akses Portal Guru Tersembunyi Rapi) -->
+  <!-- Footer Bersih -->
   <footer id="app-footer" class="app-footer">
     <span>Ruang Jeda ⚡ • Libur Nataru 19 Des – 3 Jan</span>
     <span class="dot-sep">•</span>
@@ -334,10 +351,10 @@
       </div>
     </div>
 
-    <!-- Modal Analisis Psikologis & Balasan Guru -->
+    <!-- Modal Analisis Psikologis, Riwayat & Kirim Balasan / WA -->
     <div id="modal-analysis" class="modal-card modal-wide hidden" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <h3>🧠 Analisis Psikologis &amp; Balasan</h3>
+        <h3>🧠 Analisis Psikologis &amp; Tindak Lanjut</h3>
         <button type="button" class="btn-close-x" data-action="close-modals">✕</button>
       </div>
       <div id="analysis-modal-body" class="analysis-body"></div>
