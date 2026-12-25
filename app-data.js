@@ -8,7 +8,7 @@
   // TEMPEL URL WEB APP APPS SCRIPT (/exec) ANDA DI SINI:
   const DEFAULT_SHEET_URL = '';
 
-  const STORAGE_KEY = 'ruang_jeda_nataru_v4';
+  const STORAGE_KEY = 'ruang_jeda_nataru_v3';
   const SHEET_URL_KEY = 'ruang_jeda_sheet_url_v3';
 
   /* ---------- Master Data Sesi ---------- */
