@@ -1,15 +1,21 @@
 /* =====================================================================
    RUANG JEDA ⚡ — CORE DATA, ENGINE ANALISIS, CERITA KELAS & API CLIENT
-   File: app-data.js (v2 — Lengkap dengan Fitur Cerita Kelas)
+   File: app-data.js (v2 Supabase — Tabel Terisolasi rj_* via RPC rj_api)
    ===================================================================== */
 (function (global) {
   'use strict';
 
-  // TEMPEL URL WEB APP APPS SCRIPT (/exec) ANDA DI SINI:
-  const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxE8aIvAmmUwEK5siwHN51rIZXqGYTQPbVKWtoWb1hDEZs-l0MSOh-pm8gqEnk5X-BI/exec';
+  // =====================================================================
+  // ISI KONFIGURASI SUPABASE ANDA DI BAWAH INI (WAJIB UNTUK MODE ONLINE)
+  // Ambil dari Supabase Dashboard -> Project Settings -> API Keys
+  // Gunakan Project URL & anon/publishable key (JANGAN pakai service_role!)
+  // =====================================================================
+  const DEFAULT_SUPABASE_URL = '';
+  const DEFAULT_SUPABASE_ANON_KEY = '';
 
-  const STORAGE_KEY = 'ruang_jeda_nataru_v3';
-  const SHEET_URL_KEY = 'ruang_jeda_sheet_url_v3';
+  const STORAGE_KEY = 'ruang_jeda_nataru_v4';
+  const SUPABASE_URL_KEY = 'ruang_jeda_supabase_url_v1';
+  const SUPABASE_ANON_KEY_STORAGE = 'ruang_jeda_supabase_anon_key_v1';
 
   /* ---------- Master Data Sesi ---------- */
   const SESSIONS = [
@@ -294,18 +300,31 @@
     }
   };
 
-  function getSheetUrl() {
-    const saved = (localStorage.getItem(SHEET_URL_KEY) || '').trim();
-    return saved || DEFAULT_SHEET_URL.trim();
+  function getSupabaseConfig() {
+    const savedUrl = (localStorage.getItem(SUPABASE_URL_KEY) || '').trim();
+    const savedKey = (localStorage.getItem(SUPABASE_ANON_KEY_STORAGE) || '').trim();
+    return {
+      url: (savedUrl || DEFAULT_SUPABASE_URL.trim()).replace(/\/+$/, ''),
+      anonKey: savedKey || DEFAULT_SUPABASE_ANON_KEY.trim()
+    };
   }
 
-  function setSheetUrl(url) {
-    const clean = String(url || '').trim();
-    if (clean) localStorage.setItem(SHEET_URL_KEY, clean);
-    else localStorage.removeItem(SHEET_URL_KEY);
+  function setSupabaseConfig(url, anonKey) {
+    const cleanUrl = String(url || '').trim().replace(/\/+$/, '');
+    const cleanKey = String(anonKey || '').trim();
+    if (cleanUrl) localStorage.setItem(SUPABASE_URL_KEY, cleanUrl);
+    else localStorage.removeItem(SUPABASE_URL_KEY);
+    if (cleanKey) localStorage.setItem(SUPABASE_ANON_KEY_STORAGE, cleanKey);
+    else localStorage.removeItem(SUPABASE_ANON_KEY_STORAGE);
   }
 
-  function isOnlineMode() { return /^https:\/\/script\.google\.com\/macros\/s\//.test(getSheetUrl()); }
+  function getSheetUrl() { return getSupabaseConfig().url; }
+  function setSheetUrl(url) { setSupabaseConfig(url, getSupabaseConfig().anonKey); }
+
+  function isOnlineMode() {
+    const cfg = getSupabaseConfig();
+    return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.url) && cfg.anonKey.length >= 20;
+  }
 
   function loadLocalDemo() {
     try {
@@ -366,28 +385,42 @@
     });
   }
 
-  async function apiGet(params) {
-    const url = getSheetUrl();
-    const qs = new URLSearchParams(params || {}).toString();
-    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${qs}`, { method: 'GET', redirect: 'follow' });
-    return JSON.parse(await res.text());
+  function buildSupabaseHeaders(anonKey) {
+    const cleanKey = String(anonKey || '').trim();
+    const headers = {
+      'Content-Type': 'application/json',
+      'apikey': cleanKey
+    };
+    if (cleanKey.startsWith('eyJ')) {
+      headers['Authorization'] = 'Bearer ' + cleanKey;
+    }
+    return headers;
   }
 
   async function apiPost(action, body) {
-    const url = getSheetUrl();
-    const res = await fetch(url, {
+    const cfg = getSupabaseConfig();
+    const res = await fetch(`${cfg.url}/rest/v1/rpc/rj_api`, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action }, body || {})),
-      redirect: 'follow'
+      headers: buildSupabaseHeaders(cfg.anonKey),
+      body: JSON.stringify({
+        p_action: String(action || ''),
+        p_payload: body || {}
+      })
     });
-    return JSON.parse(await res.text());
+    const text = await res.text();
+    let parsed = null;
+    try { parsed = text ? JSON.parse(text) : null; } catch (e) {}
+    if (!res.ok) {
+      const detail = (parsed && (parsed.message || parsed.hint || parsed.error_description || parsed.error)) || `HTTP ${res.status}`;
+      return { ok: false, message: `Gagal menghubungi Supabase (${detail}). Pastikan URL, Anon/Publishable Key, & SQL rj_api sudah benar.` };
+    }
+    return parsed || { ok: false, message: 'Respons Supabase kosong.' };
   }
 
   async function loadPublicDirectory() {
     if (isOnlineMode()) {
       try {
-        const json = await apiGet({ action: 'getPublicDirectory' });
+        const json = await apiPost('getPublicDirectory', {});
         if (json && json.ok) {
           appState.teachers = json.teachers || [];
           appState.students = json.students || [];
@@ -396,9 +429,9 @@
           if (json.randomPrompts && json.randomPrompts.length) appState.randomPrompts = json.randomPrompts;
           return { ok: true, online: true };
         }
-        return { ok: false, online: true, message: (json && json.message) || 'Gagal memuat server.' };
+        return { ok: false, online: true, message: (json && json.message) || 'Gagal memuat database Supabase.' };
       } catch (err) {
-        return { ok: false, online: true, message: 'Tidak bisa terhubung ke Apps Script. Pastikan URL /exec & akses Anyone sudah benar.' };
+        return { ok: false, online: true, message: 'Tidak bisa terhubung ke Supabase. Cek koneksi internet, URL proyek, & Anon Key Anda.' };
       }
     }
     const demo = loadLocalDemo();
@@ -1137,7 +1170,7 @@
     SESSIONS, EMOTIONS, TRIGGERS, STARTER_CHIPS, FOLLOWUP_OPTIONS,
     STORY_REACTIONS, COMMENT_VISIBILITY_OPTIONS, TEACHER_STORY_PROMPTS,
     state: appState,
-    getSheetUrl, setSheetUrl, isOnlineMode, loadPublicDirectory, getWibClockText, formatShortDateTime,
+    getSupabaseConfig, setSupabaseConfig, getSheetUrl, setSheetUrl, isOnlineMode, loadPublicDirectory, getWibClockText, formatShortDateTime,
     isSessionUnlocked, getSessionCountdown, getSessionById, getTeacherById, getStudentById,
     getStudentsByGuru, getReportsByGuru, getStudentReports, getStudentSessionReports,
     getTeacherStories, getTeacherStoryResponses, getStudentStories, getStudentStoryResponses, getPendingCommentsCount,

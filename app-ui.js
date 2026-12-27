@@ -487,7 +487,7 @@
     const guru = D.getTeacherById(S.ui.loggedInGuruId);
     if (!guru) return;
     $('teacher-name-title').textContent = `Halo, ${guru.nama} 👋`;
-    $('teacher-class-sub').textContent = `${guru.kelas} • ${D.isOnlineMode() ? '🟢 Terhubung Google Sheets' : '🟡 Mode Demo Lokal'}`;
+    $('teacher-class-sub').textContent = `${guru.kelas} • ${D.isOnlineMode() ? '🟢 Terhubung Supabase' : '🟡 Mode Demo Lokal'}`;
     $('btn-anon-mode').textContent = S.ui.anonMode ? '🎭 Mode Presentasi: ON' : '🎭 Mode Presentasi: OFF';
 
     const pendingCount = D.getPendingCommentsCount(guru.id);
@@ -799,21 +799,33 @@
   }
 
   function renderTabDatabase() {
+    const cfg = D.getSupabaseConfig();
     $('tab-panel-database').innerHTML = `
       <div class="panel-card">
-        <h3 style="margin-bottom:6px;">📑 Koneksi Google Sheets (6 Sheet Otomatis)</h3>
-        <p class="helper-small">Status saat ini: <strong>${D.isOnlineMode() ? '🟢 Online (Google Apps Script Aktif)' : '🟡 Mode Demo Lokal (Offline)'}</strong>. Tempel URL Web App <code>/exec</code> di bawah (atau permanenkan di baris atas <code>app-data.js</code>).</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><input id="db-url-input" type="url" class="input-fun" style="flex:1;min-width:220px;" value="${esc(D.getSheetUrl())}" placeholder="https://script.google.com/macros/s/.../exec" /><button type="button" class="btn-primary-fun" data-action="save-db-url">Simpan &amp; Uji Koneksi</button></div>
-        <button type="button" class="btn-mini-soft" data-action="export-csv">📥 Unduh Laporan Kelas (.CSV)</button>
+        <h3 style="margin-bottom:6px;">⚡ Koneksi Database Supabase (Terisolasi <code>rj_*</code>)</h3>
+        <p class="helper-small">Status saat ini: <strong>${D.isOnlineMode() ? '🟢 Online (Supabase RPC Aktif)' : '🟡 Mode Demo Lokal (Offline)'}</strong>. Untuk akses permanen semua siswa, tempel URL &amp; Anon/Publishable Key di baris atas <code>app-data.js</code>. Anda juga bisa menguji koneksi langsung di bawah ini:</p>
+        <div class="field-group" style="margin-bottom:8px;">
+          <label for="db-url-input">Supabase Project URL</label>
+          <input id="db-url-input" type="url" class="input-fun" value="${esc(cfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+        </div>
+        <div class="field-group" style="margin-bottom:10px;">
+          <label for="db-key-input">Supabase Anon / Publishable Key (Bukan Service Role)</label>
+          <input id="db-key-input" type="password" class="input-fun" value="${esc(cfg.anonKey)}" placeholder="eyJhbGciOi... atau sb_publishable_..." />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary-fun" data-action="save-db-url">Simpan &amp; Uji Koneksi</button>
+          <button type="button" class="btn-mini-soft" data-action="export-csv">📥 Unduh Laporan Kelas (.CSV)</button>
+        </div>
       </div>
       <div class="panel-card">
-        <h3 style="margin-bottom:8px;">🗂️ Struktur 6 Sheet Otomatis</h3>
-        <p class="helper-small" style="margin-bottom:4px;">1. <strong>1_Data_Guru</strong> — ID guru, nama, kelas, WA, dan hash PIN SHA-256.</p>
-        <p class="helper-small" style="margin-bottom:4px;">2. <strong>2_Daftar_Siswa</strong> — ID siswa, golongan guru, hash PIN, status default/pribadi.</p>
-        <p class="helper-small" style="margin-bottom:4px;">3. <strong>3_Laporan_Refleksi</strong> — Refleksi pribadi siswa &amp; balasan guru.</p>
-        <p class="helper-small" style="margin-bottom:4px;">4. <strong>4_Bank_Pertanyaan</strong> — 4 pertanyaan terjadwal + bank pertanyaan acak.</p>
-        <p class="helper-small" style="margin-bottom:4px;">5. <strong>5_Cerita_Guru</strong> — Cerita dari Pak/Bu Guru, pemantik, energi, emosi, dan mode moderasi.</p>
-        <p class="helper-small">6. <strong>6_Respon_Cerita</strong> — Reaksi 1-klik, komentar murid, privasi, moderasi, dan balasan guru.</p>
+        <h3 style="margin-bottom:8px;">🗂️ Struktur Tabel Terisolasi di Supabase</h3>
+        <p class="helper-small" style="margin-bottom:4px;">Seluruh tabel Ruang Jeda memakai awalan <code>rj_</code> dan dikunci RLS (akses aman lewat 1 fungsi RPC <code>public.rj_api</code>), sehingga tidak bentrok dengan aplikasi lain di proyek Supabase yang sama.</p>
+        <p class="helper-small" style="margin-bottom:4px;">1. <strong>rj_teachers</strong> — ID guru, nama, kelas, WA, &amp; hash PIN SHA-256.</p>
+        <p class="helper-small" style="margin-bottom:4px;">2. <strong>rj_students</strong> — ID siswa, relasi guru, hash PIN, &amp; status default/pribadi.</p>
+        <p class="helper-small" style="margin-bottom:4px;">3. <strong>rj_reports</strong> — Refleksi pribadi siswa &amp; balasan guru.</p>
+        <p class="helper-small" style="margin-bottom:4px;">4. <strong>rj_prompts</strong> — 4 pertanyaan terjadwal + bank pertanyaan acak.</p>
+        <p class="helper-small" style="margin-bottom:4px;">5. <strong>rj_teacher_stories</strong> — Cerita dari Pak/Bu Guru, pemantik, energi, emosi, &amp; mode moderasi.</p>
+        <p class="helper-small">6. <strong>rj_story_responses</strong> — Reaksi 1-klik, komentar murid, privasi (Teman Sekelas), moderasi, &amp; balasan guru.</p>
       </div>
     `;
   }
@@ -1198,7 +1210,7 @@
         }
         case 'delete-student': {
           const st = D.getStudentById(id); if (!st) break;
-          if (!global.confirm(`Hapus "${st.nama}" dari daftar murid? (Catatan refleksi lama di Sheet tetap tersimpan)`)) break;
+          if (!global.confirm(`Hapus "${st.nama}" dari daftar murid? (Catatan refleksi lama di database tetap tersimpan)`)) break;
           const res = await D.deleteStudentByTeacher(S.ui.loggedInGuruId, id);
           if (!res.ok) return showToast(res.message || 'Gagal menghapus murid.');
           renderTeacherPortal(); showToast(`Murid "${st.nama}" dihapus dari daftar.`); break;
@@ -1213,12 +1225,26 @@
           showToast('Bank pertanyaan berhasil diperbarui 💾'); break;
         }
         case 'save-db-url': {
-          const prevUrl = D.getSheetUrl(), url = $('db-url-input').value.trim();
-          D.setSheetUrl(url);
+          const prev = D.getSupabaseConfig();
+          const url = $('db-url-input').value.trim().replace(/\/+$/, '');
+          const anonKey = $('db-key-input').value.trim();
+          if ((url && !anonKey) || (!url && anonKey)) {
+            return showToast('Isi keduanya (Supabase URL & Anon Key), atau kosongkan keduanya untuk Mode Demo Lokal.');
+          }
+          D.setSupabaseConfig(url, anonKey);
           const check = await D.loadPublicDirectory();
-          if (!check.ok) { D.setSheetUrl(prevUrl); await D.loadPublicDirectory(); return showToast(check.message || 'Gagal terhubung ke Apps Script. URL lama dipertahankan.'); }
-          if (url !== prevUrl) { D.logoutTeacher(); D.logoutStudentPin(); renderApp(); openAuthModal('login'); return showToast(check.online ? 'Terhubung ke Google Sheets 🟢 Silakan login ulang dengan PIN guru Anda.' : 'Berpindah ke Mode Demo Lokal 🟡 Silakan login ulang.'); }
-          renderTeacherPortal(); showToast(check.online ? 'Koneksi Google Sheets aktif 🟢' : 'Berjalan di Mode Demo Lokal 🟡'); break;
+          if (!check.ok) {
+            D.setSupabaseConfig(prev.url, prev.anonKey);
+            await D.loadPublicDirectory();
+            return showToast(check.message || 'Gagal terhubung ke Supabase. Konfigurasi lama dipertahankan.');
+          }
+          if (url !== prev.url || anonKey !== prev.anonKey) {
+            D.logoutTeacher(); D.logoutStudentPin(); renderApp(); openAuthModal('login');
+            return showToast(check.online ? 'Terhubung ke Supabase ⚡ Silakan login ulang dengan PIN guru Anda.' : 'Berpindah ke Mode Demo Lokal 🟡 Silakan login ulang.');
+          }
+          renderTeacherPortal();
+          showToast(check.online ? 'Koneksi Supabase aktif ⚡' : 'Berjalan di Mode Demo Lokal 🟡');
+          break;
         }
         case 'export-csv': downloadFile(`laporan-ruang-jeda-${S.ui.loggedInGuruId}.csv`, D.exportTeacherCsv(S.ui.loggedInGuruId), 'text/csv;charset=utf-8;'); showToast('Laporan kelas (.CSV) diunduh 📥'); break;
         case 'open-activity': unlockAudio(); openActivityModal(); break;
