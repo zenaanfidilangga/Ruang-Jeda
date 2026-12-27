@@ -10,8 +10,8 @@
   // Ambil dari Supabase Dashboard -> Project Settings -> API Keys
   // Gunakan Project URL & anon/publishable key (JANGAN pakai service_role!)
   // =====================================================================
-  const DEFAULT_SUPABASE_URL = '';
-  const DEFAULT_SUPABASE_ANON_KEY = '';
+  const DEFAULT_SUPABASE_URL = 'https://xfuongmrggucikmsqebg.supabase.co';
+  const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_skwIYGG31XVSC2IvG8-wJQ_wZg9vRUE';
 
   const STORAGE_KEY = 'ruang_jeda_nataru_v4';
   const SUPABASE_URL_KEY = 'ruang_jeda_supabase_url_v1';
