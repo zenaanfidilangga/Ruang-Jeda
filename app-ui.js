@@ -108,6 +108,24 @@
 
   function isTeacherPortalActive() { return Boolean(S.ui.loggedInGuruId && !S.ui.isPreviewMode); }
 
+  function isTeacherBebasMode() {
+    return Boolean(
+      S.ui.loggedInGuruId &&
+      S.ui.isPreviewMode &&
+      !isCurrentStudentVerified() &&
+      S.ui.activeGuruId === S.ui.loggedInGuruId
+    );
+  }
+
+  function resetDraftState() {
+    S.ui.draft = {
+      sessionId: '', energy: 65, emotions: [], triggers: [],
+      promptText: '', promptCategory: '', promptAnswer: '', story: '', followup: 'read_only',
+      teacherSaveMode: 'publish', teacherModMode: 'direct', teacherPin: false
+    };
+    S.ui.lastTeacherBebasResult = null;
+  }
+
   function renderBellBadges(shouldRing) {
     const studentUnread = D.getUnreadNotificationCount('student');
     const teacherUnread = D.getUnreadNotificationCount('teacher');
@@ -160,8 +178,9 @@
     $('app-topbar').classList.toggle('hidden', showTeacher);
     $('app-footer').classList.toggle('hidden', showTeacher);
     $('teacher-view').classList.toggle('hidden', !showTeacher);
+    $('preview-banner').classList.toggle('hidden', showTeacher || !S.ui.isPreviewMode);
     if (showTeacher) renderTeacherPortal();
-    else { $('preview-banner').classList.toggle('hidden', !S.ui.isPreviewMode); renderStudentView(); }
+    else renderStudentView();
     renderBellBadges(false);
   }
 
@@ -388,15 +407,20 @@
 
   function renderSessionCards(verified, activeGuru) {
     const guruName = activeGuru ? activeGuru.nama : 'Guru', bebas = D.getSessionById('bebas');
+    const teacherBebas = isTeacherBebasMode();
+    const canOpenBebas = verified || teacherBebas;
     const bebasReps = verified ? D.getStudentSessionReports(S.ui.activeGuruId, S.ui.activeStudentId, 'bebas') : [];
     const bebasSelected = S.ui.draft.sessionId === 'bebas';
+    const bebasPillCls = bebasSelected ? 'selected' : (canOpenBebas ? 'open' : 'locked');
+    const bebasPillTxt = bebasSelected ? '✓ Dipilih' : (verified ? 'Terbuka 24 Jam' : (teacherBebas ? '✍️ Terbuka (Mode Guru)' : '🔒 Masukkan PIN'));
 
     $('session-bebas-slot').innerHTML = `
-      <div class="session-card is-bebas${bebasSelected ? ' is-selected' : ''}${!verified ? ' is-locked' : ''}" data-action="select-session" data-id="bebas">
+      <div class="session-card is-bebas${bebasSelected ? ' is-selected' : ''}${!canOpenBebas ? ' is-locked' : ''}" data-action="select-session" data-id="bebas">
         <div class="session-top">
           <div class="session-title-wrap"><span class="session-ico">${bebas.ico}</span><div><div class="session-title">${esc(bebas.title)}</div><div class="session-desc">${esc(bebas.desc)}</div></div></div>
-          <span class="status-pill ${bebasSelected ? 'selected' : (verified ? 'open' : 'locked')}">${bebasSelected ? '✓ Dipilih' : (verified ? 'Terbuka 24 Jam' : '🔒 Masukkan PIN')}</span>
+          <span class="status-pill ${bebasPillCls}">${bebasPillTxt}</span>
         </div>
+        ${teacherBebas ? `<div class="helper-small" style="margin:8px 0 0;color:var(--primary-dark);font-weight:700;">💡 Mode Guru aktif: Anda dapat langsung mengisi Ruang Cerita Bebas tanpa PIN siswa, lalu memilih untuk menerbitkannya ke Cerita Kelas atau sekadar simulasi uji coba.</div>` : ''}
         ${verified && bebasReps.length ? `<div class="mini-bebas-history">${bebasReps.slice(0, 2).map(r => renderSessionRecapHtml(r, guruName)).join('')}</div>` : ''}
       </div>
     `;
@@ -424,11 +448,14 @@
     }).join('');
   }
 
-  function updateStep1NextButton() { $('btn-to-step-2').disabled = !(isCurrentStudentVerified() && Boolean(S.ui.draft.sessionId)); }
+  function updateStep1NextButton() {
+    const canProceed = (isCurrentStudentVerified() || (isTeacherBebasMode() && S.ui.draft.sessionId === 'bebas')) && Boolean(S.ui.draft.sessionId);
+    $('btn-to-step-2').disabled = !canProceed;
+  }
 
   function renderStep2() {
     const sess = D.getSessionById(S.ui.draft.sessionId);
-    $('step2-session-pill').textContent = `${sess.ico} ${sess.title}`;
+    $('step2-session-pill').textContent = `${sess.ico} ${sess.title}${isTeacherBebasMode() ? ' • Mode Guru' : ''}`;
     $('energy-slider').value = S.ui.draft.energy;
     updateBatteryVisual(S.ui.draft.energy);
     $('emotion-hint').textContent = `${S.ui.draft.emotions.length}/2 dipilih`;
@@ -451,17 +478,82 @@
 
   function renderStep3() {
     const sess = D.getSessionById(S.ui.draft.sessionId);
+    const teacherBebas = isTeacherBebasMode();
     if (!S.ui.draft.promptText) { const pr = D.getPromptForSession(sess.id, ''); S.ui.draft.promptText = pr.text; S.ui.draft.promptCategory = pr.category; }
-    $('step3-session-pill').textContent = `${sess.ico} ${sess.title}`;
+    $('step3-session-pill').textContent = `${sess.ico} ${sess.title}${teacherBebas ? ' • Mode Guru' : ''}`;
     $('step3-prompt-badge').textContent = sess.id === 'bebas' ? `🎲 Acak • ${S.ui.draft.promptCategory}` : `📅 Pertanyaan Terjadwal`;
     $('btn-reroll-prompt').classList.toggle('hidden', sess.id !== 'bebas');
     $('step3-prompt-text').textContent = S.ui.draft.promptText;
     $('prompt-answer-input').value = S.ui.draft.promptAnswer || '';
     $('story-input').value = S.ui.draft.story || '';
     $('starter-chips-wrap').innerHTML = D.STARTER_CHIPS.map(st => `<button type="button" class="starter-chip" data-action="insert-starter" data-val="${esc(st)}">+ ${esc(st)}</button>`).join('');
+
+    const optBox = $('teacher-bebas-options');
+    const submitBtn = $('btn-submit-reflection');
+    if (optBox) {
+      if (teacherBebas) {
+        const saveMode = S.ui.draft.teacherSaveMode || 'publish';
+        const modMode = S.ui.draft.teacherModMode || 'direct';
+        const isPin = Boolean(S.ui.draft.teacherPin);
+        optBox.classList.remove('hidden');
+        optBox.innerHTML = `
+          <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">🛡️ Pengaturan Simpan (Mode Guru)</div>
+          <div class="field-group" style="margin-bottom:8px;">
+            <label for="tb-save-mode">Tujuan Simpan</label>
+            <select id="tb-save-mode" class="select-fun">
+              <option value="publish"${saveMode === 'publish' ? ' selected' : ''}>📣 Terbitkan ke Cerita Kelas (tampil di beranda siswa)</option>
+              <option value="simulate"${saveMode === 'simulate' ? ' selected' : ''}>🧪 Simulasi Uji Coba Saja (tidak dikirim ke kelas)</option>
+            </select>
+          </div>
+          ${saveMode === 'publish' ? `
+            <div class="field-group" style="margin-bottom:8px;">
+              <label for="tb-mod-mode">Kontrol Komentar Siswa</label>
+              <select id="tb-mod-mode" class="select-fun">
+                <option value="direct"${modMode === 'direct' ? ' selected' : ''}>🟢 Langsung Tampil di Kelas</option>
+                <option value="moderated"${modMode === 'moderated' ? ' selected' : ''}>🛡️ Perlu Persetujuan Guru Dulu</option>
+              </select>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:700;cursor:pointer;">
+              <input id="tb-pin-check" type="checkbox"${isPin ? ' checked' : ''} />
+              <span>📌 Sematkan di paling atas beranda siswa</span>
+            </label>
+          ` : `<p class="helper-small" style="margin:0;">Mode simulasi hanya menampilkan pratinjau Mirror Card tanpa menyimpan data ke database.</p>`}
+        `;
+        if (submitBtn) submitBtn.textContent = saveMode === 'publish' ? 'Terbitkan ke Cerita Kelas 📣' : 'Lihat Hasil Simulasi 🧪';
+      } else {
+        optBox.classList.add('hidden');
+        optBox.innerHTML = '';
+        if (submitBtn) submitBtn.textContent = 'Simpan Refleksi 🏆';
+      }
+    }
   }
 
   function renderStep4() {
+    if (isTeacherBebasMode() && S.ui.lastTeacherBebasResult) {
+      const res = S.ui.lastTeacherBebasResult;
+      const mirror = D.buildStudentMirror(res);
+      const isPub = res.mode === 'publish';
+      $('mirror-card-content').innerHTML = `
+        <div class="mirror-top">
+          <span class="pill-nudge">${isPub ? '📣 Cerita Kelas Diterbitkan!' : '🧪 Simulasi Uji Coba Selesai!'}</span>
+          <span class="stat-tag">⚡ ${res.energy}%</span>
+        </div>
+        <h2>${esc(mirror.headline)}</h2>
+        <div class="mirror-validation">${esc(mirror.validation)}</div>
+        <div class="mirror-stats">${(res.emotions || []).map(em => `<span class="stat-tag">${esc(em)}</span>`).join('')}${(res.triggers || []).slice(0, 3).map(tr => `<span class="stat-tag">${esc(tr)}</span>`).join('')}</div>
+      `;
+      $('followup-heading').textContent = isPub
+        ? 'Cerita Anda sudah tampil di beranda siswa & Tab Cerita Kelas.'
+        : 'Ini adalah tampilan akhir (Mirror Card) yang dilihat siswa saat selesai mengisi.';
+      $('followup-options-wrap').innerHTML = `
+        ${isPub ? `<button type="button" class="followup-btn selected" data-action="exit-preview-stories"><strong>📣 Buka Tab Cerita Kelas</strong><span>Lihat cerita yang baru diterbitkan &amp; pantau tanggapan murid.</span></button>` : ''}
+        <button type="button" class="followup-btn" data-action="exit-preview"><strong>⬅️ Kembali ke Portal Guru</strong><span>Keluar dari Mode Uji Coba Siswa.</span></button>
+      `;
+      const waBox = $('wa-action-box');
+      waBox.classList.add('hidden'); waBox.innerHTML = '';
+      return;
+    }
+
     const rep = S.ui.lastSavedReport;
     if (!rep) return;
     const guru = D.getTeacherById(rep.guruId), guruName = guru ? guru.nama : 'Pak / Bu Guru', mirror = D.buildStudentMirror(rep);
@@ -921,7 +1013,43 @@
     const answer = $('prompt-answer-input').value.trim(), story = $('story-input').value.trim();
     if (!answer && !story) return showToast('Tulis minimal 1 kalimat singkat ya ✨');
     S.ui.draft.promptAnswer = answer; S.ui.draft.story = story;
-    const btn = $('btn-submit-reflection'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+    const btn = $('btn-submit-reflection');
+
+    if (isTeacherBebasMode()) {
+      const saveMode = S.ui.draft.teacherSaveMode || 'publish';
+      const combinedText = [answer, story].filter(Boolean).join('\n\n');
+      if (saveMode === 'publish') {
+        btn.disabled = true; btn.textContent = 'Menerbitkan...';
+        const res = await D.createTeacherStory({
+          promptSource: `Ruang Cerita Bebas${S.ui.draft.promptCategory ? ' • ' + S.ui.draft.promptCategory : ''}`,
+          promptText: S.ui.draft.promptText || '',
+          energy: S.ui.draft.energy,
+          emotions: S.ui.draft.emotions.slice(),
+          storyText: combinedText,
+          moderationMode: S.ui.draft.teacherModMode || 'direct',
+          isPinned: Boolean(S.ui.draft.teacherPin)
+        });
+        btn.disabled = false; btn.textContent = 'Terbitkan ke Cerita Kelas 📣';
+        if (!res.ok) return showToast(res.message || 'Gagal menerbitkan cerita.');
+        S.ui.lastTeacherBebasResult = {
+          mode: 'publish', guruId: S.ui.loggedInGuruId, energy: S.ui.draft.energy,
+          emotions: S.ui.draft.emotions.slice(), triggers: S.ui.draft.triggers.slice(),
+          promptText: S.ui.draft.promptText, storyText: combinedText, story: res.story
+        };
+        S.ui.currentStep = 4; renderStudentView(); fireConfetti();
+        return showToast('Cerita Bebas berhasil diterbitkan ke Cerita Kelas! 📣');
+      }
+      S.ui.lastTeacherBebasResult = {
+        mode: 'simulate', guruId: S.ui.loggedInGuruId, energy: S.ui.draft.energy,
+        emotions: S.ui.draft.emotions.slice(), triggers: S.ui.draft.triggers.slice(),
+        promptText: S.ui.draft.promptText, storyText: combinedText
+      };
+      S.ui.currentStep = 4; renderStudentView(); fireConfetti();
+      return showToast('Simulasi Ruang Cerita Bebas selesai! 🧪');
+    }
+
+    S.ui.lastTeacherBebasResult = null;
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
     const student = D.getStudentById(S.ui.activeStudentId);
     const res = await D.submitStudentReport({
       guruId: S.ui.activeGuruId, studentId: S.ui.activeStudentId, studentName: student ? student.nama : '',
@@ -984,6 +1112,13 @@
         S.ui.storyDraft.moderationMode = e.target.value;
       } else if (e.target.id === 'story-pin-checkbox') {
         S.ui.storyDraft.isPinned = e.target.checked;
+      } else if (e.target.id === 'tb-save-mode') {
+        S.ui.draft.teacherSaveMode = e.target.value;
+        renderStep3();
+      } else if (e.target.id === 'tb-mod-mode') {
+        S.ui.draft.teacherModMode = e.target.value;
+      } else if (e.target.id === 'tb-pin-check') {
+        S.ui.draft.teacherPin = e.target.checked;
       }
     });
 
@@ -1135,15 +1270,21 @@
 
         /* --- Aksi Sesi & Refleksi Siswa --- */
         case 'select-session': {
-          if (!isCurrentStudentVerified()) return showToast('Masukkan PIN dulu untuk membuka sesi 🔐');
           const sess = D.getSessionById(id);
+          const verified = isCurrentStudentVerified();
+          const teacherBebas = isTeacherBebasMode() && sess.id === 'bebas';
+          if (!verified && !teacherBebas) return showToast('Masukkan PIN dulu untuk membuka sesi 🔐');
           if (!D.isSessionUnlocked(sess)) return showToast(`Belum waktunya: ${D.getSessionCountdown(sess)}`);
-          if (sess.scheduled && D.getStudentSessionReports(S.ui.activeGuruId, S.ui.activeStudentId, sess.id).length > 0) return showToast('Sesi terjadwal ini sudah selesai kamu isi ✓');
+          if (verified && sess.scheduled && D.getStudentSessionReports(S.ui.activeGuruId, S.ui.activeStudentId, sess.id).length > 0) return showToast('Sesi terjadwal ini sudah selesai kamu isi ✓');
           S.ui.draft.sessionId = sess.id; S.ui.draft.promptText = '';
-          renderSessionCards(true, D.getTeacherById(S.ui.activeGuruId)); updateStep1NextButton(); break;
+          renderSessionCards(verified, D.getTeacherById(S.ui.activeGuruId)); updateStep1NextButton(); break;
         }
         case 'go-step-1': S.ui.currentStep = 1; renderStudentView(); break;
-        case 'go-step-2': if (!isCurrentStudentVerified() || !S.ui.draft.sessionId) return; S.ui.currentStep = 2; renderStudentView(); break;
+        case 'go-step-2': {
+          const canGo = (isCurrentStudentVerified() || (isTeacherBebasMode() && S.ui.draft.sessionId === 'bebas')) && Boolean(S.ui.draft.sessionId);
+          if (!canGo) return;
+          S.ui.currentStep = 2; renderStudentView(); break;
+        }
         case 'go-step-3': if (!S.ui.draft.emotions.length) return showToast('Pilih minimal 1 perasaan dulu ya.'); S.ui.currentStep = 3; renderStudentView(); break;
         case 'toggle-emotion': { const arr = S.ui.draft.emotions, idx = arr.indexOf(val); if (idx >= 0) arr.splice(idx, 1); else if (arr.length < 2) arr.push(val); else { arr.shift(); arr.push(val); } renderStep2(); break; }
         case 'toggle-trigger': { const arr = S.ui.draft.triggers, idx = arr.indexOf(val); if (idx >= 0) arr.splice(idx, 1); else arr.push(val); renderStep2(); break; }
@@ -1151,10 +1292,13 @@
         case 'insert-starter': { const box = $('story-input'); box.value = (box.value ? box.value + '\n' : '') + val + ' '; box.focus(); S.ui.draft.story = box.value; break; }
         case 'submit-reflection': await handleSubmitReflection(); break;
         case 'choose-followup': { const rep = S.ui.lastSavedReport; if (!rep) break; await D.updateReportFollowup(rep.id, val); renderStep4(); showToast('Pilihan tindak lanjut disimpan ✓'); break; }
-        case 'finish-home': S.ui.currentStep = 1; S.ui.draft = { sessionId: '', energy: 65, emotions: [], triggers: [], promptText: '', promptCategory: '', promptAnswer: '', story: '', followup: 'read_only' }; renderStudentView(); break;
+        case 'finish-home': S.ui.currentStep = 1; resetDraftState(); renderStudentView(); break;
 
         /* --- Aksi Portal Guru Umum --- */
-        case 'open-auth': openAuthModal('login'); break;
+        case 'open-auth':
+          if (S.ui.loggedInGuruId && S.ui.isPreviewMode) { S.ui.isPreviewMode = false; S.ui.currentStep = 1; resetDraftState(); renderApp(); }
+          else openAuthModal('login');
+          break;
         case 'open-register-modal': openAuthModal('register'); break;
         case 'auth-tab': switchAuthTab(target.dataset.mode); break;
         case 'do-login': unlockAudio(); await handleTeacherLogin(); break;
@@ -1166,8 +1310,9 @@
           if (!res.ok) { if (res.expired) { D.logoutTeacher(); renderApp(); openAuthModal('login'); return showToast('Sesi login guru sudah habis, silakan masuk ulang.'); } return showToast(res.message || 'Gagal menyegarkan data.'); }
           renderTeacherPortal(); showToast('Data terbaru berhasil dimuat 🔄'); break;
         }
-        case 'preview-student': S.ui.isPreviewMode = true; S.ui.activeGuruId = S.ui.loggedInGuruId; S.ui.currentStep = 1; renderApp(); break;
-        case 'exit-preview': S.ui.isPreviewMode = false; renderApp(); break;
+        case 'preview-student': S.ui.isPreviewMode = true; S.ui.activeGuruId = S.ui.loggedInGuruId; S.ui.activeStudentId = ''; D.logoutStudentPin(); S.ui.currentStep = 1; resetDraftState(); renderApp(); break;
+        case 'exit-preview': S.ui.isPreviewMode = false; S.ui.currentStep = 1; resetDraftState(); renderApp(); break;
+        case 'exit-preview-stories': S.ui.isPreviewMode = false; S.ui.currentStep = 1; S.ui.activeTab = 'stories'; resetDraftState(); renderApp(); break;
         case 'toggle-anon': S.ui.anonMode = !S.ui.anonMode; renderTeacherPortal(); showToast(S.ui.anonMode ? 'Mode Presentasi aktif (nama & cerita disamarkan) 🎭' : 'Mode Presentasi dimatikan.'); break;
         case 'switch-tab': S.ui.activeTab = target.dataset.tab; renderTeacherPortal(); break;
         case 'filter-session': overviewSessionFilter = val; renderTeacherPortal(); break;
